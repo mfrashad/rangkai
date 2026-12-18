@@ -46,6 +46,23 @@
   <div class="grid g3" id="findings" style="margin-top:14px"></div>
 </section>
 
+<section>
+  <h2>Platform health</h2>
+  <p class="note">Things noticed while collecting the data that aren't about the entries but affect how much people can trust them.</p>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="panel find">
+      <b class="big">4</b>
+      <h3>gambling spam links hidden on the basaibu.org homepage</h3>
+      <p class="note">The organisation's WordPress homepage (not the wikis) carries injected casino SEO spam. The words "plinko" and "chicken road game" sit inside the vision paragraph, with hidden links to plinko.ke, vavada.co.com, winnita-com.it and lisaseverydaylife.com. It's a common sign of an outdated plugin or a leaked admin login. Search engines can flag the site for it, which hurts a site that young people and officials need to trust. Fix: update WordPress core, the theme and plugins, reset admin passwords with 2FA, scan with Wordfence, and check Google Search Console. Seen 18 Dec 2026. The 1,578 wiki pages exported for this prototype were clean.</p>
+    </div>
+    <div class="panel find">
+      <b class="big">0</b>
+      <h3>votes recorded on every archived entry</h3>
+      <p class="note">Entry pages have a vote count, but every archived copy shows zero and the wiki export carries no votes. So the community's own signal can't feed into judging yet. Rangkai ranks priorities by how many entries share them, and would add votes as a separate signal once they're stored.</p>
+    </div>
+  </div>
+</section>
+
 <section class="grid g2">
   <div class="panel"><h2>Shared priorities</h2><p class="note">On-topic entries only, grouped by what young people asked for. <a href="themes.html">Open the theme map →</a></p><div id="prio"></div></div>
   <div class="panel"><h2>Who they want to act</h2><p class="note">On-topic entries, by who should act and what kind of idea it is.</p><div id="heat"></div></div>
