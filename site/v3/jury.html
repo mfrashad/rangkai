@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · jury desk (concept)</title>
+<link rel="stylesheet" href="common.css">
+<script src="common.js"></script>
+<style>
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:40px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.tabs .tag{font-size:13px;padding:9px 16px;background:#fff;color:var(--ink)}
+.tabs .tag.on{background:var(--ink);color:#fff}
+.tabs .tag i{font-style:normal;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;padding:1px 7px;font-size:11px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.tools input{flex:1;min-width:220px;font:16px 'Open Sauce';padding:11px 18px;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.pris{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{margin-top:16px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.ecard{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px 20px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:14px;transition:transform .12s,box-shadow .12s}
+.ecard:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.ecard h3{margin:0 0 6px;font:700 16px/1.3 'Open Sauce'}
+.ecard .quote{font-size:17px}
+.ecard .tags{margin-top:10px}
+.score{width:62px;height:62px;border-radius:50%;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 24px/1 'Baloo 2';background:var(--yellow)}
+.score small{font:600 9px 'Open Sauce';text-transform:uppercase;letter-spacing:.05em}
+.ecard.done{opacity:.6}
+.orig{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;white-space:pre-wrap;font:16px/1.6 Fraunces,serif;max-height:260px;overflow:auto;margin-top:10px}
+.rub{display:grid;grid-template-columns:150px 1fr 30px;gap:10px;align-items:center;margin:6px 0}
+.rub input{accent-color:var(--green)}
+.dec{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.flag{background:#ffd5cf;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.more{text-align:center;margin-top:24px}
+</style></head>
+<body>
+<script>R.nav('jury.html')</script>
+<div class="wrap">
+  <div class="head">
+    <div><div class="eyebrow">Concept · for BASAibu's juries</div><h2 style="margin-top:6px">The jury desk</h2>
+      <p class="sub">Real entries. AI does the first read, the jury decides. Your choices stay in this browser.</p></div>
+    <div class="picker" id="wk"></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search in any language: rokok, pelatihan, banjar…"><button class="btn sm white" id="export">Export shortlist</button></div>
+  <div class="pris" id="pris"></div>
+  <p class="hint" id="hint"></p>
+  <div class="grid" id="grid"></div>
+  <div class="more" id="more"></div>
+</div>
+<script>
+(async()=>{
+const D=await R.load(), esc=R.esc, E=D.entries, byId=Object.fromEntries(E.map(e=>[e.id,e])), W=D.wikithons;
+const short={'Ngirangin Lanjaran':'Bali · Smoking','NEET (Not in Education, Employment, or Training)':'Kalsel · NEET'};
+const KEY='rangkai-jury-v1', saved=JSON.parse(localStorage.getItem(KEY)||'{}'), st=()=>localStorage.setItem(KEY,JSON.stringify(saved));
+const dec=e=>saved[e.id]?.dec;
+let wk=W[0], tab='review', pri=null, q='', limit=40;
+const h=new URLSearchParams(location.hash.slice(1)); if(h.get('w'))wk=W[+h.get('w')]||wk;
+const TABS=[
+  ['review','To review',e=>e.on&&!e.dup_of&&!dec(e),'On-topic, not copied, not yet decided. Sorted by the AI\'s suggested score, highest first.'],
+  ['short','Shortlist',e=>dec(e)==='short','Entries you shortlisted. Export them for the incubation round.'],
+  ['flag','AI flagged',e=>(!e.on||e.dup_of||e.tx)&&!dec(e),'Off-topic, near-copies, or translations that may miss something. Skim and set aside, or rescue one if the AI got it wrong.'],
+  ['aside','Set aside',e=>dec(e)==='aside','Entries you set aside. Nothing is deleted.']];
+const pool=()=>E.filter(e=>e.wikithon===wk.wikithon&&e.region===wk.region);
+const C=()=>R.colors(wk);
+function list(){const f=TABS.find(t=>t[0]===tab)[2], ql=q.toLowerCase();
+  return pool().filter(f).filter(e=>!pri||e.priority===pri).filter(e=>!ql||[e.title,e.local,e.idn,e.en,e.sum_en].join(' ').toLowerCase().includes(ql))
+    .sort((a,b)=>(b.score?.total??-1)-(a.score?.total??-1))}
+function why(e){return !e.on?`<span class="mini r">off-topic</span>`:e.dup_of?`<span class="mini r">near-copy</span>`:e.tx?`<span class="mini y">check translation</span>`:''}
+function render(){
+  const P=pool(), c=C();
+  R.picker(document.getElementById('wk'),W,wk,w=>{wk=w;pri=null;limit=40;render()});
+  document.getElementById('tabs').innerHTML=TABS.map(([k,t,f])=>`<span class="tag ${k===tab?'on':''}" data-tab="${k}">${t} <i>${P.filter(f).length}</i></span>`).join('');
+  document.getElementById('pris').innerHTML=wk.priorities.filter(p=>p.entry_ids.length).map(p=>`<span class="tag ${pri&&pri!==p.name_en?'off':''}" style="--c:${c[p.name_en]}" data-pri="${esc(p.name_en)}">${R.icon(p.name_en)} ${esc(p.name_en)}</span>`).join('');
+  const L=list();
+  document.getElementById('hint').innerHTML=`<b>${L.length} entries.</b> ${TABS.find(t=>t[0]===tab)[3]}`;
+  document.getElementById('grid').innerHTML=L.slice(0,limit).map(e=>`<div class="ecard ${dec(e)?'done':''}" data-id="${e.id}"><div>
+     <h3>${esc(e.title)}</h3><div class="quote">“${esc(e.sum_en)}”</div>
+     <div class="tags">${e.priority?`<span class="mini" style="background:${c[e.priority]};color:#fff">${R.icon(e.priority)} ${esc(e.priority)}</span>`:''}${why(e)}${e.off_topic&&!e.on?`<span class="mini">about: ${esc(e.off_topic)}</span>`:''}</div></div>
+     <div class="score">${e.score?e.score.total:'–'}<small>AI</small></div></div>`).join('')||'<p class="sub">Nothing here yet.</p>';
+  document.getElementById('more').innerHTML=L.length>limit?`<button class="btn white" id="moreb">Show more</button>`:'';
+}
+function open(e){const s=saved[e.id]||{}, sc=e.score||{originality:0,creativity:0,applicability:0};
+  const j=s.jury||{originality:sc.originality,creativity:sc.creativity,applicability:sc.applicability};
+  const tot=Math.round(20*(.25*j.originality+.25*j.creativity+.5*j.applicability)), dup=e.dup_of&&byId[e.dup_of], c=C();
+  R.modal(`<div style="display:flex;gap:8px;flex-wrap:wrap">${e.priority?`<span class="tag" style="--c:${c[e.priority]}">${R.icon(e.priority)} ${esc(e.priority)}</span>`:''}<span class="tag ghost">${esc(e.lang)}</span><span class="tag ghost">${esc(({sma:'high school',umum:'general',mahasiswa:'university'})[e.aff]||e.aff||'writer')}</span></div>
+   <h2 style="margin:14px 0 6px;font-size:30px;text-transform:none">${esc(e.title)}</h2>
+   ${!e.on?`<div class="flag">🤖 The AI thinks this doesn't answer the question. It's about <b>${esc(e.off_topic||'another topic')}</b>.</div>`:''}
+   ${dup?`<div class="flag">🤖 Near-copy of “${esc(dup.title)}”.</div>`:''}
+   ${e.tx?`<div class="flag" style="background:var(--yellow)">🤖 The translation may miss something from the ${esc(e.lang)}. Worth a fluent reader.</div>`:''}
+   <p class="quote" style="margin:16px 0 4px">“${esc(e.sum_en)}”</p><p class="sub" style="margin:0;font-style:italic">${esc(e.sum_id)}</p>
+   <div class="seg" style="margin-top:18px" id="lang"><button class="on" data-t="local">${esc(e.lang)}</button><button data-t="idn">Indonesian</button><button data-t="en">English</button></div>
+   <div class="orig" id="txt">${esc(e.local||e.idn||e.en)}</div>
+   <h3 style="font:800 22px 'Baloo 2';text-transform:uppercase;margin:22px 0 4px">Score</h3>
+   <p class="sub" style="margin:0 0 8px">${e.score?`AI suggests <b>${e.score.total}/100</b>: “${esc(e.score.reason)}” Move the sliders to give yours.`:'No AI score for off-topic entries.'}</p>
+   ${[['originality','Originality · 25%'],['creativity','Creativity · 25%'],['applicability','Applicability · 50%']].map(([k,t])=>`<div class="rub"><span>${t}</span><input type="range" min="0" max="5" value="${j[k]}" data-r="${k}"><b>${j[k]}</b></div>`).join('')}
+   <div class="rub"><b>Your total</b><span></span><b>${tot}</b></div>
+   <div class="dec"><button class="btn" data-d="short">⭐ Shortlist</button><button class="btn red" data-d="aside">Set aside</button>${dec(e)?`<button class="btn white" data-d="">Undo</button>`:''}<a class="link" style="align-self:center" href="${esc(e.url)}" target="_blank" rel="noopener">Open on the wiki ↗</a></div>`);
+  document.getElementById('mbody').dataset.id=e.id}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-w],[data-tab],[data-pri],[data-id],[data-d],[data-t],#moreb,#export');if(!t)return;
+  if(t.dataset.w){wk=W[+t.dataset.w];pri=null;limit=40;render()}
+  else if(t.dataset.tab){tab=t.dataset.tab;limit=40;render()}
+  else if(t.dataset.pri){pri=pri===t.dataset.pri?null:t.dataset.pri;render()}
+  else if(t.dataset.d!==undefined){const id=document.getElementById('mbody').dataset.id;saved[id]={...(saved[id]||{}),dec:t.dataset.d||undefined};st();R.modal();render()}
+  else if(t.dataset.t){const e=byId[document.getElementById('mbody').dataset.id];document.getElementById('txt').textContent=e[t.dataset.t]||'(no text)';document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b===t))}
+  else if(t.dataset.id&&t.classList.contains("ecard"))open(byId[t.dataset.id]);
+  else if(t.id==='moreb'){limit+=40;render()}
+  else if(t.id==='export'){const L=E.filter(e=>dec(e)==='short').map(e=>({title:e.title,url:e.url,wikithon:e.wikithon,priority:e.priority,jury:saved[e.id]?.jury||null,ai:e.score?.total}));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(L,null,1)],{type:'application/json'}));a.download='shortlist.json';a.click()}});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='q'){q=t.value;render()}
+  if(t.dataset.r){const id=document.getElementById('mbody').dataset.id,e=byId[id],sc=e.score||{};const s=saved[id]=saved[id]||{};
+    s.jury=s.jury||{originality:sc.originality||0,creativity:sc.creativity||0,applicability:sc.applicability||0};s.jury[t.dataset.r]=+t.value;st();
+    const y=document.querySelector('.modal .card').scrollTop;open(e);document.querySelector('.modal .card').scrollTop=y}});
+render();
+})();
+R.footer();
+</script>
+</body></html>

@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400;1,9..144,500&family=Baloo+2:wght@700;800&display=swap');
+@font-face{font-family:'Open Sauce';src:url(../fonts/OpenSauceOne-Regular.ttf);font-weight:400}
+@font-face{font-family:'Open Sauce';src:url(../fonts/OpenSauceOne-SemiBold.ttf);font-weight:600}
+@font-face{font-family:'Open Sauce';src:url(../fonts/OpenSauceOne-Bold.ttf);font-weight:700}
+:root{--cream:#fffdf0;--paper:#f6f0dc;--ink:#1b1a1e;--green:#379f65;--forest:#2c5f3f;--navy:#052e64;--red:#d84039;--pink:#ef496c;--orange:#ff8933;--yellow:#ffe84f;--blue:#518bd6;--peri:#7f95e4;--olive:#5c960a;--land:#8ec9a3;--mute:#5d5a55}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.6 'Open Sauce',system-ui,sans-serif;background:var(--cream)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 20% 10%,#fff8d8 0,transparent 60%),radial-gradient(ellipse at 90% 80%,#f1e7c8 0,transparent 55%)}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:30;background:var(--cream);border-bottom:2px solid var(--ink)}
+nav.top .wrap{display:flex;align-items:center;gap:26px;height:66px}
+nav.top .brand{font:800 26px/1 'Baloo 2',sans-serif;text-decoration:none;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+nav.top .brand i{font-style:normal;font-size:22px}
+nav.top .sp{flex:1}
+nav.top a.l{font:700 15px 'Open Sauce';text-transform:uppercase;letter-spacing:.04em;text-decoration:none}
+nav.top a.l.on{color:var(--green)}
+@media(max-width:760px){nav.top a.l.hide-m{display:none}nav.top .wrap{gap:14px}}
+
+/* buttons, tags */
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 15px 'Open Sauce';text-transform:uppercase;letter-spacing:.05em;text-decoration:none;cursor:pointer;
+  background:var(--green);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:11px 24px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.sm{padding:7px 16px;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+.btn.white{background:#fff;color:var(--ink)}
+.btn.red{background:var(--red)}
+.link{font:700 14px 'Open Sauce';text-transform:uppercase;letter-spacing:.05em;text-decoration:none;color:#3d3a35}
+.link:hover{color:var(--green)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:700 13px 'Open Sauce';text-transform:uppercase;letter-spacing:.04em;border:0;background:none;padding:8px 16px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 'Open Sauce';text-transform:uppercase;letter-spacing:.05em;color:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:7px 12px;white-space:nowrap;cursor:pointer;background:var(--c,var(--green))}
+.tag.ghost{background:#fff;color:var(--ink)}
+.tag.off{opacity:.35}
+.mini{font:600 12px 'Open Sauce';border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px;background:#fff;display:inline-block;margin:2px 4px 2px 0}
+.mini.y{background:var(--yellow)}.mini.r{background:#ffd5cf}.mini.g{background:#d7f0df}
+
+/* type */
+h1{font:700 clamp(40px,6vw,68px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:0}
+.serif{font-family:Fraunces,Georgia,serif}
+.lede{font:italic 400 clamp(19px,2vw,23px)/1.45 Fraunces,Georgia,serif;color:#3b3833}
+.eyebrow{font:700 14px 'Open Sauce';text-transform:uppercase;letter-spacing:.08em;color:var(--green)}
+h2{font:800 clamp(28px,3.4vw,40px)/1.1 'Baloo 2',sans-serif;text-transform:uppercase;margin:0}
+.sub{color:var(--mute);font-size:16px;margin:6px 0 0}
+.hl{background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+
+/* boxes */
+.box{background:var(--cream);border:2px solid var(--ink);border-radius:24px;padding:24px}
+.box.white{background:#fff}
+.note-card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px 18px;box-shadow:4px 4px 0 var(--ink)}
+.quote{font:500 19px/1.4 Fraunces,Georgia,serif}
+section{padding:70px 0 0}
+
+/* marquee */
+.marquee{background:var(--green);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden;white-space:nowrap}
+.marquee div{display:inline-block;padding:10px 0;font:700 17px 'Open Sauce';text-transform:uppercase;letter-spacing:.04em;color:#fff;animation:mq 40s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(27,26,30,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .card{background:var(--cream);border:2px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);width:min(760px,100%);max-height:88vh;overflow:auto;padding:28px;position:relative}
+.modal .x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 18px 'Open Sauce';cursor:pointer}
+
+.peek{position:fixed;pointer-events:none;z-index:40;display:none;width:300px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink);font-size:14px;line-height:1.45}
+.concept{background:var(--yellow);border:2px solid var(--ink);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600}
+footer{margin-top:90px;border-top:2px solid var(--ink);padding:30px 0 50px;font-size:14px;color:var(--mute)}
+footer b{color:var(--ink)}
+
+.picker{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.picker .topics{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:640px}
+.picker .topics .tag{font-size:11px;padding:6px 11px}
+@media(max-width:760px){.picker{align-items:flex-start}.picker .topics{justify-content:flex-start}}

@@ -5,85 +5,86 @@
 <link rel="stylesheet" href="common.css">
 <script src="common.js"></script>
 <style>
-.qhero{text-align:center;padding:50px 0 40px;max-width:900px;margin:0 auto}
-.qhero h1{font-size:clamp(30px,4.4vw,50px);margin:14px 0}
-.qhero .loc{font:italic 400 20px/1.45 Fraunces,serif;color:#4a4740}
-.qhero .en{color:var(--mute);margin-top:10px}
-.facts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
-.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
-.pc{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.pc:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
-.pc .n{font:800 40px/1 'Baloo 2'}
-.pc h3{font:700 18px/1.25 'Open Sauce';margin:6px 0 2px}
-.pc .bar{height:10px;border:1.5px solid var(--ink);border-radius:99px;margin:10px 0;overflow:hidden;background:#f3eedd}
+.qhero{text-align:center;padding:36px 0 20px;max-width:860px;margin:0 auto}
+.qhero h1{font-size:clamp(28px,4vw,42px);margin:12px auto}
+.qhero .en{color:var(--mute)}
+.concept{display:inline-block;background:#fff4e6;border:1px dashed #e0b98f;color:#7a4a1c;border-radius:999px;padding:4px 14px;font-size:12px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;text-align:center;transition:transform .12s,border-color .12s}
+.pc:hover{transform:translateY(-3px);border-color:var(--ink)}
+.pc img{width:64px;height:64px}
+.pc .n{font:700 30px/1 Fraunces,serif;margin:8px 0 6px}
+.pc h3{font:600 15px/1.3 Inter}
+.pc .en{font-size:12px;color:var(--mute);margin-top:3px}
+.pc .bar{height:6px;border-radius:99px;background:var(--chip);margin-top:12px;overflow:hidden}
 .pc .bar i{display:block;height:100%}
-.you{background:var(--yellow);border:2px solid var(--ink);border-radius:24px;padding:26px;box-shadow:5px 5px 0 var(--ink)}
-.you select{width:100%;font:16px 'Open Sauce';padding:11px 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;margin-top:14px}
-.you .got{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:14px}
-.rare{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
-.rare .note-card:nth-child(odd){transform:rotate(-1deg)}.rare .note-card:nth-child(even){transform:rotate(1deg)}
-.resp{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:6px 20px;margin-top:22px}
-.resp div{border-top:2px dashed #e3dcc6;padding:14px 0}.resp div:first-child{border-top:0}
+.you{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.you select{width:100%;font:14px Inter;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;margin:10px 0}
+.got{background:#faf6ef;border-radius:14px;padding:14px;font:italic 15px/1.5 Fraunces,serif;color:#4a453e}
+.fit{display:flex;gap:14px;align-items:center}
+.fit img{width:56px;height:56px;flex:none}
+.rare{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.rare div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:14px}
+.rare b{display:block;margin-bottom:6px}
+.modal{position:fixed;inset:0;background:#1d1b1866;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.on{display:flex}
+.modal .card{background:var(--bg);border-radius:20px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:24px;position:relative}
+.modal .x{position:absolute;right:14px;top:12px;border:0;background:none;font-size:20px;cursor:pointer}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
+@media(max-width:860px){.you,.rare{grid-template-columns:1fr}}
 </style></head>
 <body>
 <script>R.nav('wikithon.html')</script>
 <div class="wrap">
-<p class="concept" style="margin-top:24px">✏️ Concept: what a Wikithon page on a BASAibu wiki could look like with Rangkai inside, for the young people writing entries. Not BASAibu's real page. Real entries, AI summaries.</p>
+<div style="display:flex;justify-content:center;margin-top:20px"><div id="pick"></div></div>
 <div class="qhero" id="hero"></div>
-
-<section style="padding-top:20px">
+<section style="margin-top:10px">
   <h2>Apa kata anak muda lain</h2>
-  <p class="sub">What other young people have said so far, updated as entries come in. Tap a card to read them.</p>
+  <p class="note">What other young people have said so far. Tap a card to read them.</p>
   <div class="pp" id="pp"></div>
 </section>
-
-<section>
+<section class="panel">
   <div class="you">
-    <h2>Sebelum kamu kirim</h2>
-    <p class="sub" style="color:#3b3833">Before you submit, see where your idea sits. In the real tool this works as you type. Here, try it with a real entry.</p>
-    <select id="pick"></select>
+    <div><h2>Sebelum kamu kirim</h2><p class="note">Before you submit, see where your idea fits. Try it with a real entry.</p><select id="sample"></select><div class="got" id="got"></div></div>
     <div id="fit"></div>
   </div>
 </section>
-
 <section>
   <h2>Ide langka</h2>
-  <p class="sub">Rare ideas worth reading: few people raised them, but they're specific and easy to miss.</p>
+  <p class="note">Rare ideas: few people raised them, easy to miss.</p>
   <div class="rare" id="rare"></div>
 </section>
-
-<section>
-  <h2>Tanggapan pejabat</h2>
-  <p class="sub">After judging, officials answer each shared priority in public through RIPTA, so writers see what happened to their idea.</p>
-  <div class="resp" id="resp"></div>
-</section>
 </div>
+<div class="modal" id="modal"><div class="card"><button class="x">✕</button><div id="mbody"></div></div></div>
 <script>
 (async()=>{
-const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e]));
-const w=D.wikithons.find(x=>x.wikithon.startsWith('Ngirangin'))||D.wikithons[0], C=R.colors(w);
-const ql=w.question_local||{}, loc=Object.entries(ql).find(([k])=>!/ en$| id$/.test(k))?.[1];
-const P=w.priorities.filter(p=>!R.isOther(p.name_en)), mx=Math.max(...P.map(p=>p.entry_ids.length));
-document.getElementById('hero').innerHTML=`<div class="eyebrow">Wikithon · ${esc(w.region)}</div>
-  <h1>${esc(ql['Wikithon question id']||w.question_en)}</h1><div class="loc">${esc(loc||'')}</div><div class="en">${esc(w.question_en)}</div>
-  <div class="facts"><span class="tag ghost">${w.filed} entri</span><span class="tag ghost">${w.n} menjawab pertanyaan</span><span class="tag">${P.length} prioritas bersama</span></div>`;
-document.getElementById('pp').innerHTML=P.map(p=>`<div class="pc" data-p="${esc(p.name_en)}"><div class="n">${p.entry_ids.length}</div><h3>${R.icon(p.name_en)} ${esc(p.name_id)}</h3><div class="sub" style="margin:0;font-size:14px">${esc(p.name_en)}</div>
-  <div class="bar"><i style="width:${100*p.entry_ids.length/mx}%;background:${C[p.name_en]}"></i></div>${p.top_asks.slice(0,2).map(a=>`<span class="mini">${esc(a)}</span>`).join('')}</div>`).join('');
-const sample=P.flatMap(p=>p.entry_ids.slice(0,3)).map(id=>byId[id]).filter(Boolean);
-document.getElementById('pick').innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');
-function fit(){const e=byId[document.getElementById('pick').value], p=w.priorities.find(x=>x.name_en===e.priority), same=p.entry_ids.length-1, sc=e.score;
-  document.getElementById('fit').innerHTML=`<div class="got"><div class="serif" style="font-style:italic;color:#4a453e">${esc((e.local||'').slice(0,260))}…</div></div>
-   <div class="got"><span class="tag" style="--c:${C[p.name_en]}">${R.icon(p.name_en)} ${esc(p.name_id)}</span>
-   <p style="margin:10px 0 0">Idemu masuk prioritas <b>${esc(p.name_id)}</b>, bersama <b>${same}</b> entri lain.<br><span class="sub">Your idea is part of "${esc(p.name_en)}", with ${same} other entries.</span></p>
-   <p style="margin:10px 0 0">${sc&&sc.applicability<4?`💡 <b>Saran:</b> juri memberi bobot 50% pada penerapan. Tulis siapa yang menjalankan, di mana, dan bagaimana mengukurnya.<br><span class="sub">Tip: juries weigh applicability at 50%. Say who would run it, where, and how you'd know it worked.</span>`:`👍 <b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya beda dari ${same} entri lain?<br><span class="sub">Your idea is concrete. What makes it different from the ${same} others?</span>`}</p></div>`}
-document.getElementById('pick').onchange=fit; fit();
-const rare=(w.outliers||[]).map(id=>byId[id]).filter(Boolean).slice(0,6);
-document.getElementById('rare').innerHTML=rare.map(e=>`<div class="note-card"><b>${esc(e.title)}</b><p class="quote" style="font-size:17px;margin:8px 0">“${esc(e.sum_id)}”</p><p class="sub" style="font-size:14px;margin:0">${esc(e.sum_en)}</p></div>`).join('');
-document.getElementById('resp').innerHTML=P.slice(0,3).map(p=>`<div><span class="tag" style="--c:${C[p.name_en]}">${R.icon(p.name_en)} ${esc(p.name_id)}</span> <span class="mini y">menunggu tanggapan · awaiting reply</span><p style="margin:8px 0 0">${esc(p.description_en)}</p></div>`).join('');
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-p]');if(!t)return;const p=w.priorities.find(x=>x.name_en===t.dataset.p);
-  const ents=p.entry_ids.map(id=>byId[id]).filter(Boolean);
-  R.modal(`<span class="tag" style="--c:${C[p.name_en]}">${R.icon(p.name_en)} ${ents.length} suara</span><h2 style="margin:14px 0 4px">${esc(p.name_id)}</h2><p class="sub">${esc(p.name_en)}</p>
-   ${ents.map(e=>`<div class="note-card" style="margin-top:12px;box-shadow:none"><b>${esc(e.title)}</b><p class="quote" style="font-size:17px;margin:6px 0 0">“${esc(e.sum_id)}”</p><a class="sub" style="font-size:13px" href="${esc(e.url)}" target="_blank" rel="noopener">Baca aslinya ↗</a></div>`).join('')}`)});
+const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e])), W=D.wikithons;
+let w=W[0], C;
+function draw(){
+  C=R.colors(w); R.picker(document.getElementById('pick'),W,w,x=>{w=x;draw()});
+  const ql=w.question_local||{}, P=w.priorities.filter(p=>!R.isOther(p.name_en)&&p.entry_ids.length), mx=Math.max(...P.map(p=>p.entry_ids.length));
+  document.getElementById('hero').innerHTML=`<span class="concept">Concept · not BASAibu's real page</span>
+    <h1>${esc(ql['Wikithon question id']||w.question_en)}</h1><div class="en">${esc(w.question_en)}</div>
+    <p class="note">${w.filed} entri · ${P.length} prioritas bersama</p>`;
+  document.getElementById('pp').innerHTML=P.map(p=>`<div class="pc" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'')}<div class="n">${p.entry_ids.length}</div><h3>${esc(p.name_id||p.name_en)}</h3><div class="en">${esc(p.name_en)}</div>
+    <div class="bar"><i style="width:${100*p.entry_ids.length/mx}%;background:${C[p.name_en]}"></i></div></div>`).join('');
+  const sample=P.flatMap(p=>p.entry_ids.slice(0,2)).map(id=>byId[id]).filter(Boolean);
+  const sel=document.getElementById('sample'); sel.innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join(''); sel.onchange=fit; fit();
+  const rare=(w.outliers||[]).map(id=>byId[id]).filter(Boolean).slice(0,3);
+  document.getElementById('rare').innerHTML=rare.map(e=>`<div><b>${esc(e.title)}</b>${esc(e.sum_id||e.sum_en)}</div>`).join('')||'<p class="note">None flagged for this Wikithon.</p>';
+}
+function fit(){const e=byId[document.getElementById('sample').value]; if(!e)return; const p=w.priorities.find(x=>x.name_en===e.priority), same=p.entry_ids.length-1, sc=e.score;
+  document.getElementById('got').textContent=(e.local||e.idn||'').slice(0,240)+'…';
+  document.getElementById('fit').innerHTML=`<div class="fit">${R.pic(p.name_en,'')}<div><div class="note">Idemu masuk</div><h3 style="font:700 22px Fraunces,serif">${esc(p.name_id||p.name_en)}</h3><div class="note">bersama ${same} entri lain · with ${same} others</div></div></div>
+   <p style="margin-top:16px;font-size:15px">${sc&&sc.applicability<4?`${R.img('💡')} <b>Saran:</b> juri memberi bobot 50% pada penerapan. Tulis siapa yang menjalankan, di mana, dan bagaimana mengukurnya.`:`${R.img('👍')} <b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya beda dari ${same} entri lain?`}</p>`}
+const M=document.getElementById('modal');
+M.onclick=e=>{if(e.target===M||e.target.classList.contains('x'))M.classList.remove('on')};
+addEventListener('keydown',e=>{if(e.key==='Escape')M.classList.remove('on')});
+document.getElementById('pp').onclick=ev=>{const t=ev.target.closest('[data-p]');if(!t)return;const p=w.priorities.find(x=>x.name_en===t.dataset.p), ents=p.entry_ids.map(id=>byId[id]).filter(Boolean);
+  document.getElementById('mbody').innerHTML=`<div class="fit">${R.pic(p.name_en,'')}<div><h2 style="margin:0">${esc(p.name_id||p.name_en)}</h2><div class="note">${ents.length} suara · ${esc(p.name_en)}</div></div></div>
+   ${ents.map(e=>`<div class="ent"><b>${esc(e.title)}</b><div>${esc(e.sum_id||e.sum_en)}</div><a class="note" href="${esc(e.url)}" target="_blank" rel="noopener">Baca aslinya ↗</a></div>`).join('')}`;
+  M.classList.add('on'); M.querySelector('.card').scrollTop=0};
+draw();
 })();
 R.footer();
 </script>
