@@ -1,77 +1,89 @@
 <!DOCTYPE html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rangkai · Wikithon page concept</title>
+<title>Rangkai · writer view (concept)</title>
 <link rel="stylesheet" href="common.css">
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="common.js"></script>
 <style>
-.hero{background:linear-gradient(135deg,#2f6f62,#1f4b43);color:#fff;border-radius:22px;padding:34px;margin-top:18px}
-.hero .q{font:700 30px/1.2 Fraunces,serif;margin:8px 0}
-.hero .sub{opacity:.85;font-size:15px}
-.hero .loc{font:500 italic 18px Fraunces,serif;opacity:.95}
-.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.pcard .n{font:700 26px Fraunces,serif}
-.pcard .meter{height:6px;background:var(--chip);border-radius:3px;margin:6px 0}
-.pcard .meter i{display:block;height:100%;background:var(--acc2);border-radius:3px}
-.you{background:#fff4e6;border:1px solid #ecc9a3;border-radius:16px;padding:18px}
-select{padding:8px;border-radius:8px;border:1px solid var(--line);font:14px Inter;max-width:100%}
+.qhero{text-align:center;padding:50px 0 40px;max-width:900px;margin:0 auto}
+.qhero h1{font-size:clamp(30px,4.4vw,50px);margin:14px 0}
+.qhero .loc{font:italic 400 20px/1.45 Fraunces,serif;color:#4a4740}
+.qhero .en{color:var(--mute);margin-top:10px}
+.facts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
+.pc{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.pc:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.pc .n{font:800 40px/1 'Baloo 2'}
+.pc h3{font:700 18px/1.25 'Open Sauce';margin:6px 0 2px}
+.pc .bar{height:10px;border:1.5px solid var(--ink);border-radius:99px;margin:10px 0;overflow:hidden;background:#f3eedd}
+.pc .bar i{display:block;height:100%}
+.you{background:var(--yellow);border:2px solid var(--ink);border-radius:24px;padding:26px;box-shadow:5px 5px 0 var(--ink)}
+.you select{width:100%;font:16px 'Open Sauce';padding:11px 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;margin-top:14px}
+.you .got{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:14px}
+.rare{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
+.rare .note-card:nth-child(odd){transform:rotate(-1deg)}.rare .note-card:nth-child(even){transform:rotate(1deg)}
+.resp{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:6px 20px;margin-top:22px}
+.resp div{border-top:2px dashed #e3dcc6;padding:14px 0}.resp div:first-child{border-top:0}
 </style></head>
 <body>
 <script>R.nav('wikithon.html')</script>
 <div class="wrap">
-<p class="concept" style="margin-top:18px">Concept: how a Wikithon page on a BASAibu wiki could look with Rangkai built in, for the young people writing entries. Not BASAibu's real page. Real entries, AI summaries.</p>
-<div class="hero" id="hero"></div>
+<p class="concept" style="margin-top:24px">✏️ Concept: what a Wikithon page on a BASAibu wiki could look like with Rangkai inside, for the young people writing entries. Not BASAibu's real page. Real entries, AI summaries.</p>
+<div class="qhero" id="hero"></div>
 
-<section>
-  <h2>Apa kata anak muda lain sejauh ini</h2>
-  <p class="note">What other young people have said so far: shared priorities, updated as entries come in. Open any card to read the original entries.</p>
-  <div class="pp" id="pp" style="margin-top:12px"></div>
-</section>
-
-<section class="you">
-  <h2>Sebelum kamu kirim</h2>
-  <p class="note">Before you submit: see where your idea sits. In the real tool this works as you type. Here, try it with a real entry.</p>
-  <select id="pick"></select>
-  <div id="fit" style="margin-top:12px"></div>
+<section style="padding-top:20px">
+  <h2>Apa kata anak muda lain</h2>
+  <p class="sub">What other young people have said so far, updated as entries come in. Tap a card to read them.</p>
+  <div class="pp" id="pp"></div>
 </section>
 
 <section>
-  <h2>Ide langka yang patut dibaca</h2>
-  <p class="note">Rare ideas worth reading: few people raised them, but they're specific. These are easy to miss among hundreds of entries.</p>
-  <div class="pp" id="rare" style="margin-top:12px"></div>
+  <div class="you">
+    <h2>Sebelum kamu kirim</h2>
+    <p class="sub" style="color:#3b3833">Before you submit, see where your idea sits. In the real tool this works as you type. Here, try it with a real entry.</p>
+    <select id="pick"></select>
+    <div id="fit"></div>
+  </div>
 </section>
 
-<section class="panel">
+<section>
+  <h2>Ide langka</h2>
+  <p class="sub">Rare ideas worth reading: few people raised them, but they're specific and easy to miss.</p>
+  <div class="rare" id="rare"></div>
+</section>
+
+<section>
   <h2>Tanggapan pejabat</h2>
-  <p class="note">Official responses (concept). After judging, officials answer each shared priority in public, through RIPTA, so writers can see what happened to their idea.</p>
-  <div id="resp"></div>
+  <p class="sub">After judging, officials answer each shared priority in public through RIPTA, so writers see what happened to their idea.</p>
+  <div class="resp" id="resp"></div>
 </section>
 </div>
 <script>
 (async()=>{
 const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e]));
-const w=D.wikithons.find(x=>x.wikithon.startsWith('Ngirangin'))||D.wikithons[0];
+const w=D.wikithons.find(x=>x.wikithon.startsWith('Ngirangin'))||D.wikithons[0], C=R.colors(w);
 const ql=w.question_local||{}, loc=Object.entries(ql).find(([k])=>!/ en$| id$/.test(k))?.[1];
-document.getElementById('hero').innerHTML=`<div class="kicker" style="color:#ffd9b8">Wikithon · ${esc(w.region)}</div>
-  <div class="loc">${esc(loc||'')}</div><div class="q">${esc(ql['Wikithon question id']||w.question_en)}</div><div class="sub">${esc(w.question_en)}</div>
-  <p class="sub" style="margin-top:14px">${w.filed} entri masuk · ${w.n} menjawab pertanyaan · ${w.priorities.filter(p=>!R.isOther(p.name_en)).length} prioritas bersama</p>`;
-const P=w.priorities.filter(p=>!R.isOther(p.name_en)), mx=d3.max(P,p=>p.n);
-document.getElementById('pp').innerHTML=P.map(p=>`<div class="pcard"><div class="n">${p.n}</div><b>${esc(p.name_id)}</b><div class="note">${esc(p.name_en)}</div>
-  <div class="meter"><i style="width:${100*p.n/mx}%"></i></div>${p.top_asks.slice(0,3).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}
-  <p class="note"><a href="themes.html#${encodeURIComponent(w.wikithon)}">Baca entri →</a></p></div>`).join('');
+const P=w.priorities.filter(p=>!R.isOther(p.name_en)), mx=Math.max(...P.map(p=>p.entry_ids.length));
+document.getElementById('hero').innerHTML=`<div class="eyebrow">Wikithon · ${esc(w.region)}</div>
+  <h1>${esc(ql['Wikithon question id']||w.question_en)}</h1><div class="loc">${esc(loc||'')}</div><div class="en">${esc(w.question_en)}</div>
+  <div class="facts"><span class="tag ghost">${w.filed} entri</span><span class="tag ghost">${w.n} menjawab pertanyaan</span><span class="tag">${P.length} prioritas bersama</span></div>`;
+document.getElementById('pp').innerHTML=P.map(p=>`<div class="pc" data-p="${esc(p.name_en)}"><div class="n">${p.entry_ids.length}</div><h3>${R.icon(p.name_en)} ${esc(p.name_id)}</h3><div class="sub" style="margin:0;font-size:14px">${esc(p.name_en)}</div>
+  <div class="bar"><i style="width:${100*p.entry_ids.length/mx}%;background:${C[p.name_en]}"></i></div>${p.top_asks.slice(0,2).map(a=>`<span class="mini">${esc(a)}</span>`).join('')}</div>`).join('');
 const sample=P.flatMap(p=>p.entry_ids.slice(0,3)).map(id=>byId[id]).filter(Boolean);
 document.getElementById('pick').innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');
-function fit(){const e=byId[document.getElementById('pick').value], p=w.priorities.find(x=>x.name_en===e.priority);
-  const same=p.entry_ids.length-1, sc=e.score;
-  document.getElementById('fit').innerHTML=`<div class="orig" style="font-style:italic;color:#4a453e">${esc((e.local||'').slice(0,300))}…</div>
-   <p>Idemu masuk prioritas <b>${esc(p.name_id)}</b>, bersama <b>${same}</b> entri lain.<br><span class="note">Your idea is part of "${esc(p.name_en)}", with ${same} other entries.</span></p>
-   <p>${sc&&sc.applicability<4?`<b>Saran:</b> juri memberi bobot 50% pada penerapan. Tambahkan siapa yang menjalankan, di mana, dan bagaimana mengukurnya.<br><span class="note">Tip: juries weigh applicability at 50%. Say who would run it, where, and how you'd know it worked.</span>`:`<b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya berbeda dari ${same} entri lain?<br><span class="note">Nice: your idea is concrete. What makes it different from the ${same} others?</span>`}</p>`}
+function fit(){const e=byId[document.getElementById('pick').value], p=w.priorities.find(x=>x.name_en===e.priority), same=p.entry_ids.length-1, sc=e.score;
+  document.getElementById('fit').innerHTML=`<div class="got"><div class="serif" style="font-style:italic;color:#4a453e">${esc((e.local||'').slice(0,260))}…</div></div>
+   <div class="got"><span class="tag" style="--c:${C[p.name_en]}">${R.icon(p.name_en)} ${esc(p.name_id)}</span>
+   <p style="margin:10px 0 0">Idemu masuk prioritas <b>${esc(p.name_id)}</b>, bersama <b>${same}</b> entri lain.<br><span class="sub">Your idea is part of "${esc(p.name_en)}", with ${same} other entries.</span></p>
+   <p style="margin:10px 0 0">${sc&&sc.applicability<4?`💡 <b>Saran:</b> juri memberi bobot 50% pada penerapan. Tulis siapa yang menjalankan, di mana, dan bagaimana mengukurnya.<br><span class="sub">Tip: juries weigh applicability at 50%. Say who would run it, where, and how you'd know it worked.</span>`:`👍 <b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya beda dari ${same} entri lain?<br><span class="sub">Your idea is concrete. What makes it different from the ${same} others?</span>`}</p></div>`}
 document.getElementById('pick').onchange=fit; fit();
 const rare=(w.outliers||[]).map(id=>byId[id]).filter(Boolean).slice(0,6);
-document.getElementById('rare').innerHTML=rare.map(e=>`<div class="pcard"><b>${esc(e.title)}</b><p style="font-size:14px">${esc(e.sum_id)}</p><p class="note">${esc(e.sum_en)}</p>${(e.asks||[]).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}</div>`).join('')||'<p class="note">None flagged.</p>';
-document.getElementById('resp').innerHTML=P.slice(0,3).map(p=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(p.name_id)}</b> <span class="chip warn">menunggu tanggapan · awaiting response</span><p class="note" style="margin:4px 0 0">${esc(p.description_en)}</p></div>`).join('');
+document.getElementById('rare').innerHTML=rare.map(e=>`<div class="note-card"><b>${esc(e.title)}</b><p class="quote" style="font-size:17px;margin:8px 0">“${esc(e.sum_id)}”</p><p class="sub" style="font-size:14px;margin:0">${esc(e.sum_en)}</p></div>`).join('');
+document.getElementById('resp').innerHTML=P.slice(0,3).map(p=>`<div><span class="tag" style="--c:${C[p.name_en]}">${R.icon(p.name_en)} ${esc(p.name_id)}</span> <span class="mini y">menunggu tanggapan · awaiting reply</span><p style="margin:8px 0 0">${esc(p.description_en)}</p></div>`).join('');
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-p]');if(!t)return;const p=w.priorities.find(x=>x.name_en===t.dataset.p);
+  const ents=p.entry_ids.map(id=>byId[id]).filter(Boolean);
+  R.modal(`<span class="tag" style="--c:${C[p.name_en]}">${R.icon(p.name_en)} ${ents.length} suara</span><h2 style="margin:14px 0 4px">${esc(p.name_id)}</h2><p class="sub">${esc(p.name_en)}</p>
+   ${ents.map(e=>`<div class="note-card" style="margin-top:12px;box-shadow:none"><b>${esc(e.title)}</b><p class="quote" style="font-size:17px;margin:6px 0 0">“${esc(e.sum_id)}”</p><a class="sub" style="font-size:13px" href="${esc(e.url)}" target="_blank" rel="noopener">Baca aslinya ↗</a></div>`).join('')}`)});
 })();
 R.footer();
 </script>

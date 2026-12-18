@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · what young Indonesians ask for, in their own languages</title>
+<meta name="description" content="Open-source prototype that reads youth Wikithon entries written in Balinese, Banjarese and other local languages, and shows the shared priorities across them.">
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="common.js"></script>
+<style>
+.hero{padding:40px 0 10px}
+#map path.p{fill:#e9e1d3;stroke:#f7f3ec;stroke-width:.6}
+#map path.p.live{fill:var(--acc);cursor:pointer}
+#map path.p.soon{fill:#d9b9a3}
+#map circle{fill:var(--acc2);fill-opacity:.85;stroke:#fff;stroke-width:1.5}
+.region{border-top:1px solid var(--line);padding:12px 0}
+.region:first-child{border-top:0}
+.region h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.find{border-left:4px solid var(--acc)}
+.find b.big{font:700 30px Fraunces,serif;display:block}
+.bars .row{display:grid;grid-template-columns:230px 1fr 50px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
+.bars .bar{height:14px;border-radius:4px;background:var(--acc2)}
+.heat td{width:44px;height:30px;text-align:center;font-size:12px;border:2px solid var(--card);border-radius:6px}
+.heat th{font-weight:500;font-size:12px;color:var(--mute);text-align:left;padding-right:6px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+</style></head>
+<body>
+<script>R.nav('index.html')</script>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">Open-source prototype for BASAibu Wikithons</div>
+  <h1>What are young Indonesians asking for, in their own languages?</h1>
+  <p class="lede">Young people across Indonesia write policy ideas for BASAibu Wikithons in Balinese, Banjarese, Buginese, Makassarese and Sasak. One Wikithon can get 700+ entries. Rangkai reads every entry in its original language, sets aside the ones that don't answer the question, groups the rest into shared priorities, and gives juries a console to review them.</p>
+  <div class="cta"><a class="btn dark" href="review.html">Open the jury console →</a><a class="btn" href="themes.html">Explore the theme map</a><a class="btn" href="wikithon.html">See the writer's view</a></div>
+</header>
+
+<section class="grid g4" id="stats"></section>
+
+<section class="grid g2">
+  <div class="panel"><h2>Where the entries come from</h2><p class="note">BASAibu runs a community wiki in each region. Dark = entries analysed here, light = wiki live but not analysed yet. Click a region to review its entries.</p><svg id="map" width="100%" viewBox="0 0 900 380"></svg></div>
+  <div class="panel"><h2>Regions</h2><div id="regions"></div></div>
+</section>
+
+<section>
+  <h2>What we found</h2>
+  <p class="note">From recent entries in two Wikithons. These are the patterns a jury can't see when reading entries one by one.</p>
+  <div class="grid g3" id="findings" style="margin-top:14px"></div>
+</section>
+
+<section>
+  <h2>Platform health</h2>
+  <p class="note">Things noticed while collecting the data that aren't about the entries but affect how much people can trust them.</p>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="panel find">
+      <b class="big">4</b>
+      <h3>gambling spam links hidden on the basaibu.org homepage</h3>
+      <p class="note">The organisation's WordPress homepage (not the wikis) carries injected casino SEO spam. The words "plinko" and "chicken road game" sit inside the vision paragraph, with hidden links to plinko.ke, vavada.co.com, winnita-com.it and lisaseverydaylife.com. It's a common sign of an outdated plugin or a leaked admin login. Search engines can flag the site for it, which hurts a site that young people and officials need to trust. Fix: update WordPress core, the theme and plugins, reset admin passwords with 2FA, scan with Wordfence, and check Google Search Console. Seen 18 Dec 2026. The 1,578 wiki pages exported for this prototype were clean.</p>
+    </div>
+    <div class="panel find">
+      <b class="big">0</b>
+      <h3>votes recorded on every archived entry</h3>
+      <p class="note">Entry pages have a vote count, but every archived copy shows zero and the wiki export carries no votes. So the community's own signal can't feed into judging yet. Rangkai ranks priorities by how many entries share them, and would add votes as a separate signal once they're stored.</p>
+    </div>
+  </div>
+</section>
+
+<section class="grid g2">
+  <div class="panel"><h2>Shared priorities</h2><p class="note">On-topic entries only, grouped by what young people asked for. <a href="themes.html">Open the theme map →</a></p><div id="prio"></div></div>
+  <div class="panel"><h2>Who they want to act</h2><p class="note">On-topic entries, by who should act and what kind of idea it is.</p><div id="heat"></div></div>
+</section>
+
+<section class="grid g2">
+  <div class="panel"><h2>When entries arrive</h2><p class="note">Entries per week, by Wikithon.</p><svg id="time" width="100%" viewBox="0 0 520 220"></svg></div>
+  <div class="panel"><h2>Suggested scores</h2><p class="note">AI suggestions on BASAibu's own rubric: originality 25%, creativity 25%, applicability 50%. Juries decide; this only helps them decide where to start reading.</p><svg id="hist" width="100%" viewBox="0 0 520 220"></svg></div>
+</section>
+
+<section class="panel">
+  <h2>How it works</h2>
+  <div class="grid g4" style="margin-top:10px">
+    <div><h3>1. Read</h3><p class="note">Each entry is read in its original language, with the community's Indonesian and English translations as help.</p></div>
+    <div><h3>2. Check</h3><p class="note">Does it answer this Wikithon's question? Is it a near-copy of another entry? Does the translation miss something?</p></div>
+    <div><h3>3. Group</h3><p class="note">On-topic entries become shared priorities, each with its top asks, who should act, and links to every entry.</p></div>
+    <div><h3>4. Review</h3><p class="note">Juries filter, read, score and set aside in one console. Every AI suggestion can be overruled.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">The prototype uses a hosted model (Gemini). The pipeline already talks to any OpenAI-compatible server, so it can run on a small open model (Gemma, Qwen, SEA-LION) on BASAibu's own server. The goal is a MediaWiki extension, designed with BASAibu's writers and juries. <a href="../v1.html">First version of this page</a>.</p>
+</section>
+</div>
+<script>
+(async()=>{
+const D=await R.load(), E=D.entries, esc=R.esc;
+const off=E.filter(e=>!e.on).length, dup=E.filter(e=>e.dup_of).length;
+document.getElementById('stats').innerHTML=[[E.length.toLocaleString(),'recent entries read'],[D.stats.on_topic.toLocaleString(),'answer their Wikithon\'s question'],[Math.round(100*off/E.length)+'%','don\'t answer it at all'],[dup,'near-duplicate submissions']]
+ .map(([b,t])=>`<div class="panel stat"><b>${b}</b><span>${t}</span></div>`).join('');
+document.getElementById('regions').innerHTML=D.regions.map(r=>`<div class="region"><h3>${esc(r.name)}<small>${esc(r.wiki)} · ${esc(r.lang)}</small></h3>
+ ${r.entries?`<p class="note">${r.entries} entries · ${r.on_topic} on-topic · ${r.wikithons.map(esc).join(', ')}</p>${r.top.map(t=>`<span class="chip ask">${esc(t)}</span>`).join('')}`:`<p class="note">Not analysed yet. Same pipeline, one export away.</p>`}</div>`).join('');
+const geo=await (await fetch('../geo/prov.json')).json();
+const proj=d3.geoIdentity().reflectY(true).fitSize([900,380],geo), path=d3.geoPath(proj);
+const byProv=Object.fromEntries(D.regions.map(r=>[r.prov,r]));
+const svg=d3.select('#map');
+svg.selectAll('path').data(geo.features).join('path').attr('d',path)
+ .attr('class',f=>'p '+(byProv[f.properties.name]?(byProv[f.properties.name].entries?'live':'soon'):''))
+ .on('mousemove',(ev,f)=>{const r=byProv[f.properties.name]; R.tip(ev,r?`<b>${esc(r.name)}</b><br>${esc(r.lang)}<br>${r.entries?r.entries+' entries analysed':'wiki live, not analysed yet'}`:esc(f.properties.name))})
+ .on('mouseleave',()=>R.tip()).on('click',(ev,f)=>{const r=byProv[f.properties.name]; if(r&&r.entries) location.href='review.html#region='+encodeURIComponent(r.name)});
+svg.selectAll('circle').data(D.regions.filter(r=>r.entries)).join('circle')
+ .attr('r',r=>4+Math.sqrt(r.entries)/3.2).attr('fill-opacity',.6).attr('transform',r=>{const f=geo.features.find(f=>f.properties.name===r.prov);return `translate(${path.centroid(f)})`})
+ .style('cursor','pointer').on('click',(ev,r)=>location.href='review.html#region='+encodeURIComponent(r.name))
+ .on('mousemove',(ev,r)=>R.tip(ev,`<b>${esc(r.name)}</b><br>${r.entries} entries`)).on('mouseleave',()=>R.tip());
+const W=D.wikithons, wk=n=>W.find(w=>w.wikithon.startsWith(n));
+const neet=wk('NEET'), smk=wk('Ngirangin'), top=w=>w.priorities.filter(p=>!R.isOther(p.name_en));
+const tx=E.filter(e=>e.tx).length;
+const act=d3.rollups(E.filter(e=>e.on),v=>v.length,e=>e.actor).sort((a,b)=>b[1]-a[1]);
+const vil=top(smk).find(p=>/village|tradition|custom/i.test(p.name_en));
+const F=[
+ [Math.round(100*off/E.length)+'%','of entries don\'t answer the question they were filed under',`Under NEET it's ${Math.round(100*neet.off_topic.n/neet.filed)}%: essays on hoaxes, forest fires and poems, likely answers to older prompts. Rangkai sets them aside before grouping, so juries don't have to read them one by one.`],
+ [dup,'near-duplicate submissions','Entries that share most of their text with another entry in the same Wikithon, sometimes the same piece posted twice. Flagged in the jury console.'],
+ [Math.round(100*top(neet)[0].n/neet.n)+'%',`of on-topic NEET ideas ask to "${top(neet)[0].name_en.toLowerCase()}"`,`In South Kalimantan, training is the main ask by far, ahead of "${top(neet)[1].name_en.toLowerCase()}" (${top(neet)[1].n}) and "${top(neet)[2].name_en.toLowerCase()}" (${top(neet)[2].n}).`],
+ [top(smk).length,`distinct asks from ${smk.n} Balinese ideas on smoking`,`From "${top(smk)[0].name_en.toLowerCase()}" (${top(smk)[0].n}) and "${top(smk)[1].name_en.toLowerCase()}" (${top(smk)[1].n})${vil?` to "${vil.name_en.toLowerCase()}" (${vil.n}), an answer that only makes sense in Bali`:''}.`],
+ [Math.round(100*act[0][1]/D.stats.on_topic)+'%',`of on-topic ideas point at ${act[0][0]}`,`But ${Math.round(100*E.filter(e=>e.on&&['individuals','community','schools','families'].includes(e.actor)).length/D.stats.on_topic)}% are about what young people, families, schools and communities can do themselves. Useful for officials: these need support, not a new regulation.`],
+ [tx,'entries where the translation may miss something',`Or where the "local language" field holds Indonesian. These go to a fluent reviewer first, instead of trusting the translation.`]];
+document.getElementById('findings').innerHTML=F.map(([b,t,d])=>`<div class="panel find"><b class="big">${b}</b><h3>${esc(t)}</h3><p class="note">${esc(d)}</p></div>`).join('');
+document.getElementById('prio').innerHTML=W.map(w=>{const ps=top(w),m=d3.max(ps,p=>p.n);
+ return `<h3 style="margin-top:14px">${esc(w.wikithon)} <span class="note">· ${esc(w.region)}</span></h3><div class="bars">${ps.map(p=>`<div class="row"><span>${esc(p.name_en)}</span><div class="bar" style="width:${100*p.n/m}%"></div><span class="note">${p.n}</span></div>`).join('')}</div>`}).join('');
+const kinds=['policy ask','community action','education/awareness','product/innovation','personal habit'];
+const actors=act.map(a=>a[0]).slice(0,7);
+const cnt=(a,k)=>E.filter(e=>e.on&&e.actor===a&&e.kind===k).length, mx=d3.max(actors.flatMap(a=>kinds.map(k=>cnt(a,k))));
+const col=d3.scaleSequential([0,mx],d3.interpolate('#f3ece0','#b4532a'));
+document.getElementById('heat').innerHTML=`<table class="heat"><tr><th></th>${kinds.map(k=>`<th style="writing-mode:vertical-rl;transform:rotate(180deg);height:120px">${k}</th>`).join('')}</tr>${actors.map(a=>`<tr><th>${esc(a)}</th>${kinds.map(k=>{const c=cnt(a,k);return `<td style="background:${col(c)};color:${c>mx*.55?'#fff':'#1d1b18'}">${c||''}</td>`}).join('')}</tr>`).join('')}</table>`;
+{const parse=d3.utcParse('%Y-%m-%d'), es=E.filter(e=>e.date).map(e=>({...e,d:d3.utcWeek.floor(parse(e.date))}));
+ const roll=d3.rollups(es,v=>v.length,e=>e.wikithon,e=>+e.d);const s=d3.select('#time'),m={l:34,r:10,t:10,b:28};
+ const x=d3.scaleUtc(d3.extent(es,e=>e.d),[m.l,520-m.r]),y=d3.scaleLinear([0,d3.max(roll.flatMap(r=>r[1].map(v=>v[1])))],[220-m.b,m.t]).nice();
+ s.append('g').attr('transform',`translate(0,${220-m.b})`).call(d3.axisBottom(x).ticks(6)).attr('font-size',10);
+ s.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4)).attr('font-size',10);
+ roll.forEach(([w,v],i)=>{v.sort((a,b)=>a[0]-b[0]);s.append('path').attr('d',d3.line(d=>x(d[0]),d=>y(d[1])).curve(d3.curveMonotoneX)(v)).attr('fill','none').attr('stroke',R.PAL[i]).attr('stroke-width',2.2);
+  s.append('text').attr('x',m.l+8).attr('y',m.t+12+i*15).attr('font-size',11).attr('fill',R.PAL[i]).text(w.slice(0,40))});}
+{const sc=E.filter(e=>e.score).map(e=>e.score.total),s=d3.select('#hist'),m={l:34,r:10,t:10,b:28};
+ const x=d3.scaleLinear([0,100],[m.l,520-m.r]),bins=d3.bin().domain([0,100]).thresholds(10)(sc),y=d3.scaleLinear([0,d3.max(bins,b=>b.length)],[220-m.b,m.t]).nice();
+ s.append('g').attr('transform',`translate(0,${220-m.b})`).call(d3.axisBottom(x).ticks(10)).attr('font-size',10);
+ s.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4)).attr('font-size',10);
+ s.selectAll('rect').data(bins).join('rect').attr('x',b=>x(b.x0)+1).attr('width',b=>Math.max(0,x(b.x1)-x(b.x0)-2)).attr('y',b=>y(b.length)).attr('height',b=>y(0)-y(b.length)).attr('fill',b=>b.x0>=80?'#2f6f62':'#c9b9a3').attr('rx',3)
+  .on('mousemove',(ev,b)=>R.tip(ev,`${b.length} entries scored ${b.x0}–${b.x1}`)).on('mouseleave',()=>R.tip());}
+})();
+R.footer();
+</script>
+</body></html>

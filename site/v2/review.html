@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · jury console (concept)</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="common.js"></script>
+<style>
+body{background:#f2ede4}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr) 440px;gap:0;height:calc(100vh - 57px)}
+aside.f{border-right:1px solid var(--line);padding:16px;overflow:auto;background:var(--card)}
+aside.f h4{font:600 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:16px 0 6px}
+aside.f label{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:3px 6px;border-radius:6px;cursor:pointer}
+aside.f label:hover{background:var(--chip)}
+aside.f label span.n{color:var(--mute);font-size:12px}
+aside.f select,aside.f input[type=search]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:13px Inter;background:#fff}
+main.list{overflow:auto;padding:14px 18px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar .grow{flex:1}
+.mini{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:6px 0 12px;cursor:pointer}
+.mini div{height:100%;min-width:2px}
+.row{display:grid;grid-template-columns:22px 1fr 64px;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.row.sel{outline:2px solid var(--acc)}
+.row.aside{opacity:.55}
+.row h5{margin:0 0 3px;font:600 14px Inter}
+.row p{margin:0;font-size:13px;color:#3b3731}
+.row .sc{font:700 18px Fraunces,serif;text-align:right}
+.row .sc small{display:block;font:400 11px Inter;color:var(--mute)}
+.flags{margin-top:5px}
+aside.d{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:18px}
+aside.d h2{font-size:22px}
+.orig{font-style:italic;background:#faf6ef;border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-size:14px;max-height:220px;overflow:auto}
+.rub{display:grid;grid-template-columns:120px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.rub input{width:100%}
+.dec{display:flex;gap:8px;margin:12px 0}
+.dec .btn.short.on{background:#2f6f62;border-color:#2f6f62}
+.dec .btn.aside.on{background:#9b5a3a;border-color:#9b5a3a}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;font:13px Inter;min-height:60px}
+.tabs2{display:flex;gap:6px;margin:10px 0}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px}
+@media(max-width:1100px){.app{grid-template-columns:1fr;height:auto}aside.d{position:fixed;inset:auto 0 0 0;max-height:60vh;border-top:2px solid var(--acc)}}
+</style></head>
+<body>
+<script>R.nav('review.html')</script>
+<div class="app">
+<aside class="f">
+  <div class="concept">Concept demo of a reviewer tool BASAibu could run inside its wiki. Real entries; decisions are saved only in your browser.</div>
+  <h4>Wikithon</h4><select id="wk"></select>
+  <h4>Search</h4><input type="search" id="q" placeholder="Any language, e.g. rokok, pelatihan">
+  <h4>Queue</h4><div id="status"></div>
+  <h4>Shared priority</h4><div id="pri"></div>
+  <h4>Who should act</h4><div id="act"></div>
+  <h4>Writer</h4><div id="aff"></div>
+  <h4>Suggested score ≥ <span id="minv">0</span></h4><input type="range" id="min" min="0" max="100" step="5" value="0" style="width:100%">
+  <h4>Sort</h4><select id="sort"><option value="score">Suggested score</option><option value="spec">Most specific</option><option value="date">Newest</option><option value="prio">Priority</option></select>
+  <p class="note" style="margin-top:16px"><kbd>j</kbd>/<kbd>k</kbd> move · <kbd>s</kbd> shortlist · <kbd>x</kbd> set aside</p>
+</aside>
+<main class="list">
+  <div class="bar"><b id="count"></b><span class="grow"></span>
+    <button class="btn" id="selall">Select shown</button><button class="btn" id="bulkAside">Set aside selected</button><button class="btn" id="bulkShort">Shortlist selected</button><button class="btn" id="export">Export shortlist</button></div>
+  <div class="note">Shared priorities in this view (click to filter)</div>
+  <div class="mini" id="mini"></div>
+  <div id="rows"></div>
+</main>
+<aside class="d" id="detail"><p class="note">Select an entry.</p></aside>
+</div>
+<script>
+(async()=>{
+const D=await R.load(), esc=R.esc, E=D.entries, byId=Object.fromEntries(E.map(e=>[e.id,e]));
+const KEY='rangkai-jury-v1', saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+const st=()=>localStorage.setItem(KEY,JSON.stringify(saved));
+const dec=e=>saved[e.id]?.dec ?? (e.on && !e.dup_of ? 'open' : 'aside-ai');
+const hash=new URLSearchParams(location.hash.slice(1));
+const W=D.wikithons; let wk=W[0];
+if(hash.get('region')) wk=W.find(w=>w.region===hash.get('region'))||wk;
+if(hash.get('wikithon')) wk=W.find(w=>w.wikithon===hash.get('wikithon'))||wk;
+const F={status:'open',pri:new Set(),act:new Set(),aff:new Set(),q:'',min:0,sort:'score'}; let sel=null, checked=new Set();
+const colorOf={}; wk.priorities.forEach((p,i)=>colorOf[p.name_en]=R.isOther(p.name_en)?'#c9c0b2':R.PAL[i%R.PAL.length]);
+document.getElementById('wk').innerHTML=W.map((w,i)=>`<option value="${i}" ${w===wk?'selected':''}>${esc(w.wikithon)} · ${esc(w.region)}</option>`).join('');
+document.getElementById('wk').onchange=ev=>{location.hash='wikithon='+encodeURIComponent(W[+ev.target.value].wikithon);location.reload()};
+const pool=()=>E.filter(e=>e.wikithon===wk.wikithon&&e.region===wk.region);
+const STATUS=[['open','To review',e=>dec(e)==='open'],['short','Shortlisted',e=>dec(e)==='short'],['aside','Set aside by jury',e=>dec(e)==='aside'],['offtopic','Off-topic (AI)',e=>!e.on],['dup','Near-duplicates',e=>!!e.dup_of],['tx','Check translation',e=>e.tx],['all','All entries',e=>true]];
+function filtered(ignore){
+  const q=F.q.toLowerCase();
+  return pool().filter(e=>(ignore==='status'||STATUS.find(s=>s[0]===F.status)[2](e))
+   &&(ignore==='pri'||!F.pri.size||F.pri.has(e.priority))&&(ignore==='act'||!F.act.size||F.act.has(e.actor))&&(ignore==='aff'||!F.aff.size||F.aff.has(e.aff||'?'))
+   &&(!F.min||(e.score&&e.score.total>=F.min))&&(!q||[e.title,e.local,e.idn,e.en,e.sum_en,e.theme].join(' ').toLowerCase().includes(q)));
+}
+function facet(id,key,vals,label=v=>v){
+  const base=filtered(key);
+  document.getElementById(id).innerHTML=vals.map(v=>{const n=base.filter(e=>(key==='pri'?e.priority:key==='act'?e.actor:(e.aff||'?'))===v).length;
+    return n?`<label><span><input type="checkbox" data-k="${key}" value="${esc(v)}" ${F[key].has(v)?'checked':''}> ${esc(label(v))}</span><span class="n">${n}</span></label>`:''}).join('');
+}
+function render(){
+  const P=pool();
+  document.getElementById('status').innerHTML=STATUS.map(([k,t,f])=>`<label><span><input type="radio" name="st" value="${k}" ${F.status===k?'checked':''}> ${t}</span><span class="n">${P.filter(f).length}</span></label>`).join('');
+  facet('pri','pri',wk.priorities.map(p=>p.name_en));
+  facet('act','act',[...new Set(P.map(e=>e.actor))]);
+  facet('aff','aff',[...new Set(P.map(e=>e.aff||'?'))],v=>({sma:'High school',umum:'University / general','?':'Not given'})[v]||v);
+  let L=filtered();
+  const S={score:(a,b)=>(b.score?.total??-1)-(a.score?.total??-1),spec:(a,b)=>b.spec-a.spec,date:(a,b)=>(b.date||'').localeCompare(a.date||''),prio:(a,b)=>(a.priority||'~').localeCompare(b.priority||'~')};
+  L.sort(S[F.sort]);
+  document.getElementById('count').textContent=`${L.length} entries`;
+  const pc=d3.rollups(L.filter(e=>e.priority),v=>v.length,e=>e.priority).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('mini').innerHTML=pc.map(([p,n])=>`<div data-p="${esc(p)}" style="flex:${n};background:${colorOf[p]||'#999'}" title="${esc(p)}: ${n}"></div>`).join('');
+  document.getElementById('rows').innerHTML=L.slice(0,300).map(e=>{const d=dec(e);
+   return `<div class="row ${sel===e.id?'sel':''} ${d.startsWith('aside')?'aside':''}" data-id="${e.id}"><input type="checkbox" class="ck" ${checked.has(e.id)?'checked':''}>
+    <div><h5>${esc(e.title)}</h5><p>${esc(e.sum_en)}</p><div class="flags">
+     ${e.priority?`<span class="chip" style="background:${colorOf[e.priority]}22;border:1px solid ${colorOf[e.priority]}">${esc(e.priority)}</span>`:''}
+     ${!e.on?`<span class="chip bad">off-topic: ${esc(e.off_topic||'')}</span>`:''}${e.dup_of?`<span class="chip warn">near-duplicate</span>`:''}${e.tx?`<span class="chip warn">check translation</span>`:''}
+     ${d==='short'?'<span class="chip good">shortlisted</span>':''}${d==='aside'?'<span class="chip bad">set aside</span>':''}</div></div>
+    <div class="sc">${e.score?e.score.total:'–'}<small>suggested</small></div></div>`}).join('')+(L.length>300?`<p class="note">Showing first 300. Narrow the filters to see more.</p>`:'');
+  if(sel) detail(byId[sel]);
+}
+function detail(e){
+  const s=saved[e.id]||{}, sc=e.score||{originality:0,creativity:0,applicability:0};
+  const j=s.jury||{originality:sc.originality,creativity:sc.creativity,applicability:sc.applicability};
+  const tot=Math.round(20*(.25*j.originality+.25*j.creativity+.5*j.applicability));
+  const dupOf=e.dup_of?byId[e.dup_of]:null;
+  document.getElementById('detail').innerHTML=`<div class="note">${esc(e.region)} · ${esc(e.lang||'')} · ${esc(e.date||'')} · ${esc(({sma:'high school',umum:'university / general'})[e.aff]||e.aff||'')}</div>
+   <h2>${esc(e.title)}</h2>
+   ${!e.on?`<div class="concept" style="background:#fbe7e1;border-color:#e3a594">AI thinks this doesn't answer the question: <b>${esc(e.off_topic||'other topic')}</b>. Set aside unless you disagree.</div>`:''}
+   ${dupOf?`<div class="concept">Near-duplicate of <a href="#" data-go="${dupOf.id}">${esc(dupOf.title)}</a>.</div>`:''}
+   <div class="tabs2"><button class="btn on" data-t="local">${esc(e.lang||'Original')}</button><button class="btn" data-t="idn">Indonesian</button><button class="btn" data-t="en">English</button></div>
+   <div class="orig" id="txt">${esc(e.local||e.idn||e.en)}</div>
+   ${e.tx?`<p class="note">⚠ The translation may miss something from the ${esc(e.lang)} original${e.orig_lang&&e.orig_lang!==e.lang?` (the original looks like ${esc(e.orig_lang)})`:''}. Worth a fluent reader.</p>`:''}
+   <h4 class="kicker" style="margin-top:14px">AI summary</h4><p style="margin:4px 0">${esc(e.sum_en)}</p><p class="note" style="margin:0">${esc(e.sum_id)}</p>
+   <div style="margin-top:8px">${(e.asks||[]).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}<span class="chip">→ ${esc(e.actor)}</span><span class="chip">${esc(e.kind)}</span><span class="chip">specificity ${e.spec}/3</span></div>
+   ${e.priority?`<p class="note">Part of shared priority <b>${esc(e.priority)}</b> (${filteredCount(e.priority)} entries). <a href="themes.html#${encodeURIComponent(wk.wikithon)}">See it on the theme map</a></p>`:''}
+   <h4 class="kicker" style="margin-top:14px">Score: BASAibu rubric</h4>
+   <p class="note" style="margin:2px 0 6px">${e.score?`AI suggestion: ${e.score.total}/100. "${esc(e.score.reason)}" Move the sliders to give your own.`:'No suggestion for off-topic entries.'}</p>
+   ${[['originality','Originality · 25%'],['creativity','Creativity · 25%'],['applicability','Applicability · 50%']].map(([k,t])=>`<div class="rub"><span>${t}</span><input type="range" min="0" max="5" value="${j[k]}" data-r="${k}"><b>${j[k]}</b></div>`).join('')}
+   <div class="rub"><span><b>Your total</b></span><span></span><b>${tot}</b></div>
+   <div class="dec"><button class="btn short ${dec(e)==='short'?'on':''}" data-d="short">Shortlist</button><button class="btn aside ${dec(e)==='aside'?'on':''}" data-d="aside">Set aside</button><button class="btn" data-d="open">Undecided</button></div>
+   <textarea id="note" placeholder="Notes for other jury members">${esc(s.note||'')}</textarea>
+   <p class="note"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open on the wiki ↗</a></p>`;
+}
+const filteredCount=p=>pool().filter(e=>e.priority===p).length;
+const setDec=(id,d)=>{saved[id]={...(saved[id]||{}),dec:d};st()};
+document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.name==='st'){F.status=t.value;render()}
+  else if(t.dataset.k){const s=F[t.dataset.k];t.checked?s.add(t.value):s.delete(t.value);render()}
+  else if(t.id==='sort'){F.sort=t.value;render()}
+  else if(t.classList.contains('ck')){const id=t.closest('.row').dataset.id;t.checked?checked.add(id):checked.delete(id)}
+});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='q'){F.q=t.value;render()}
+  if(t.id==='min'){F.min=+t.value;document.getElementById('minv').textContent=t.value;render()}
+  if(t.dataset.r){const e=byId[sel],sc=e.score||{};const s=saved[sel]=saved[sel]||{};s.jury=s.jury||{originality:sc.originality||0,creativity:sc.creativity||0,applicability:sc.applicability||0};s.jury[t.dataset.r]=+t.value;st();detail(e)}
+  if(t.id==='note'){(saved[sel]=saved[sel]||{}).note=t.value;st()}
+});
+document.addEventListener('click',ev=>{const t=ev.target;
+  const row=t.closest('.row'); if(row&&!t.classList.contains('ck')){sel=row.dataset.id;render();return}
+  if(t.dataset.go){ev.preventDefault();sel=t.dataset.go;F.status='all';render();return}
+  if(t.dataset.t){const e=byId[sel];document.getElementById('txt').textContent=e[t.dataset.t]||'(no text)';t.parentNode.querySelectorAll('.btn').forEach(b=>b.classList.toggle('on',b===t));return}
+  if(t.dataset.d){setDec(sel,t.dataset.d);render();return}
+  if(t.closest('#mini div')){const p=t.closest('#mini div').dataset.p;F.pri=new Set([p]);render();return}
+  if(t.id==='selall'){filtered().slice(0,300).forEach(e=>checked.add(e.id));render()}
+  if(t.id==='bulkAside'){checked.forEach(id=>setDec(id,'aside'));checked.clear();render()}
+  if(t.id==='bulkShort'){checked.forEach(id=>setDec(id,'short'));checked.clear();render()}
+  if(t.id==='export'){const L=pool().filter(e=>dec(e)==='short').map(e=>({title:e.title,url:e.url,priority:e.priority,jury:saved[e.id]?.jury||null,suggested:e.score?.total,note:saved[e.id]?.note||''}));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(L,null,1)],{type:'application/json'}));a.download='shortlist.json';a.click()}
+});
+document.addEventListener('keydown',ev=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  const ids=[...document.querySelectorAll('.row')].map(r=>r.dataset.id),i=ids.indexOf(sel);
+  if(ev.key==='j'&&i<ids.length-1){sel=ids[i+1];render();document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'})}
+  if(ev.key==='k'&&i>0){sel=ids[i-1];render();document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'})}
+  if(ev.key==='s'&&sel){setDec(sel,'short');render()} if(ev.key==='x'&&sel){setDec(sel,'aside');render()}});
+render(); const first=document.querySelector('.row'); if(first){sel=first.dataset.id;render()}
+})();
+</script>
+</body></html>
