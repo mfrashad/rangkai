@@ -87,11 +87,18 @@ document.getElementById('i1').innerHTML=R.img('⚖️',''); document.getElementB
 
 let wk=W[0], mode='2d', hideOff=false, G=null, C={}, hover=null, nbrs=new Map(), litP=null, sel=null, data=null;
 const el=document.getElementById('g'), side=document.getElementById('side');
-const pick=w=>{wk=w;sel=null;litP=null;R.picker(document.getElementById('pick'),W,wk,pick);build()};
+const ALL={all:true,region:'ALL',wikithon:'ALL'}, RC={'Bali':'#b4532a','South Kalimantan':'#2f6f62','West Nusa Tenggara':'#c99a2e','South Sulawesi':'#5b6fb0'};
+const pick=w=>{wk=w;sel=null;litP=null;const pe=document.getElementById('pick');
+  R.picker(pe,W,wk.all?W[0]:wk,pick);
+  pe.querySelector('.seg').insertAdjacentHTML('afterbegin',`<button data-all="1" class="${wk.all?'on':''}">All</button>`);
+  if(wk.all){pe.querySelectorAll('.seg [data-preg]').forEach(b=>b.classList.remove('on'));pe.querySelectorAll('.tp,.note').forEach(b=>b.remove())}
+  const h=pe.onclick; pe.onclick=ev=>{if(ev.target.closest('[data-all]')){pick(ALL);return}h(ev)};
+  build()};
+const grp=e=>{const t=R.short(e);return t.region+' · '+t.topic};
 
 function graphData(){
-  const g=GR[wk.region+'|'+wk.wikithon];
-  const nodes=g.nodes.map(([id,x,y,z])=>{const e=byId[id];return{id,e,px:x,py:y,pz:z,x:x*260,y:y*260,p:e.on?e.priority:null}}).filter(n=>!hideOff||n.e.on);
+  const g=GR[wk.all?'ALL':wk.region+'|'+wk.wikithon], sc=wk.all?520:260;
+  const nodes=g.nodes.map(([id,x,y,z])=>{const e=byId[id];return{id,e,px:x,py:y,pz:z,x:x*sc,y:y*sc,p:e.on?(wk.all?grp(e):e.priority):null}}).filter(n=>!hideOff||n.e.on);
   const keep=new Set(nodes.map(n=>n.id)), links=g.links.map(([a,b,s])=>({source:g.nodes[a][0],target:g.nodes[b][0],s})).filter(l=>keep.has(l.source)&&keep.has(l.target));
   nbrs=new Map(nodes.map(n=>[n.id,new Set()]));
   links.forEach(l=>{nbrs.get(l.source).add(l.target);nbrs.get(l.target).add(l.source)});
@@ -102,18 +109,18 @@ const col=n=>!n.e.on?'#d6cec1':(C[n.p]||'#b9b1a4');
 function dim(n){
   if(hover) return !(n.id===hover||nbrs.get(hover)?.has(n.id));
   if(sel) return !(n.id===sel||nbrs.get(sel)?.has(n.id));
-  if(litP) return n.p!==litP;
+  if(litP) return wk.all?n.e.region!==litP:n.p!==litP;
   return false;
 }
 function build(){
-  C=R.colors(wk); data=graphData();
+  data=graphData(); if(wk.all){C={};data.nodes.forEach(n=>{if(n.p)C[n.p]=RC[n.e.region]})} else C=R.colors(wk);
   if(G){G.pauseAnimation&&G.pauseAnimation(); G._destructor&&G._destructor();}
   el.innerHTML='';
   const w=el.clientWidth, h=el.clientHeight;
   if(mode==='2d'){
     document.getElementById('hint').textContent='Each dot is one entry. Lines join the most similar ideas. Drag dots, scroll to zoom.';
     G=ForceGraph()(el).width(w).height(h).backgroundColor('#fffdf9').graphData(data).autoPauseRedraw(false)
-      .nodeRelSize(4).nodeVal(n=>1+Math.min(n.deg,8)*.35)
+      .nodeRelSize(wk.all?2.6:4).nodeVal(n=>1+Math.min(n.deg,8)*.35)
       .nodeColor(n=>dim(n)?'#ece6dc':col(n))
       .linkColor(l=>{const a=l.source.id||l.source,b=l.target.id||l.target,f=hover||sel;return f&&(a===f||b===f)?'rgba(29,27,24,.55)':dim(l.source)||dim(l.target)?'rgba(29,27,24,.03)':'rgba(29,27,24,.05)'})
       .linkWidth(l=>{const f=hover||sel,a=l.source.id||l.source,b=l.target.id||l.target;return f&&(a===f||b===f)?1.4:.6})
@@ -124,10 +131,10 @@ function build(){
       .onNodeDragEnd(n=>{n.fx=n.x;n.fy=n.y})
       .onRenderFramePost((ctx,s)=>labels(ctx,s))
       .cooldownTicks(300).d3VelocityDecay(.35);
-    G.d3Force('charge').strength(-20).distanceMax(200); G.d3Force('link').distance(l=>14+40*(1-l.s)).strength(l=>l.source.p&&l.source.p===l.target.p?.35*l.s:.015);
+    G.d3Force('charge').strength(wk.all?-9:-20).distanceMax(200); G.d3Force('link').distance(l=>14+40*(1-l.s)).strength(l=>l.source.p&&l.source.p===l.target.p?.35*l.s:(wk.all&&l.source.p&&l.target.p?.12*l.s:.015));
     // pull each entry gently toward the others in its shared priority, so groups read as islands
-    G.d3Force('cluster',alpha=>{const cx={},cy={},cn={};data.nodes.forEach(n=>{const k=n.p||'_off';cx[k]=(cx[k]||0)+n.x;cy[k]=(cy[k]||0)+n.y;cn[k]=(cn[k]||0)+1});
-      data.nodes.forEach(n=>{const k=n.p||'_off';n.vx+=(cx[k]/cn[k]-n.x)*.22*alpha;n.vy+=(cy[k]/cn[k]-n.y)*.22*alpha})});
+    const cs=wk.all?.1:.22; G.d3Force('cluster',alpha=>{const cx={},cy={},cn={};data.nodes.forEach(n=>{const k=n.p||'_off';cx[k]=(cx[k]||0)+n.x;cy[k]=(cy[k]||0)+n.y;cn[k]=(cn[k]||0)+1});
+      data.nodes.forEach(n=>{const k=n.p||'_off';n.vx+=(cx[k]/cn[k]-n.x)*cs*alpha;n.vy+=(cy[k]/cn[k]-n.y)*cs*alpha})});
     let fitted=false; G.onEngineStop(()=>{if(!fitted){fitted=true;G.zoomToFit(500,40)}});
     setTimeout(()=>{if(!fitted)G.zoomToFit(500,40)},1600);
   } else {
@@ -153,7 +160,7 @@ function labels(ctx,s){
   data.nodes.forEach(n=>{if(!n.p||R.isOther(n.p))return;(groups[n.p]=groups[n.p]||[]).push(n)});
   ctx.textAlign='center';ctx.textBaseline='middle';
   Object.entries(groups).forEach(([p,ns])=>{if(ns.length<6)return;
-    const x=d3mean(ns,'x'),y=d3mean(ns,'y'),fade=(litP&&litP!==p)||((hover||sel)&&!ns.some(n=>n.id===(hover||sel)));
+    const x=d3mean(ns,'x'),y=d3mean(ns,'y'),fade=(litP&&(wk.all?ns[0].e.region:p)!==litP)||((hover||sel)&&!ns.some(n=>n.id===(hover||sel)));
     ctx.font=`600 ${12/s}px Inter`; const t=p.length>30?p.slice(0,28)+'…':p, wd=ctx.measureText(t).width;
     ctx.globalAlpha=fade?.25:.92; ctx.fillStyle='#fffdf9'; ctx.beginPath(); ctx.roundRect(x-wd/2-7/s,y-10/s,wd+14/s,20/s,10/s); ctx.fill();
     ctx.strokeStyle=C[p]; ctx.lineWidth=1.2/s; ctx.stroke(); ctx.fillStyle='#1d1b18'; ctx.fillText(t,x,y+.5/s); ctx.globalAlpha=1;});
@@ -162,6 +169,13 @@ function labels(ctx,s){
 }
 const d3mean=(a,k)=>a.reduce((s,n)=>s+n[k],0)/a.length;
 function legend(){
+  if(wk.all){const regs=Object.keys(RC), off=data.nodes.filter(n=>!n.e.on).length, ids=new Map(data.nodes.map(n=>[n.id,n]));
+    const cross=data.links.filter(l=>{const a=byId[l.source.id||l.source],b=byId[l.target.id||l.target];return a.region!==b.region}).length;
+    side.innerHTML=`<div class="note">${data.nodes.length.toLocaleString()} entries · all provinces</div><h3>Every Wikithon, side by side</h3>
+     <p class="note" style="margin:0 0 10px">Colour = province. Each island is one Wikithon. <b>${cross}</b> lines join similar ideas from different provinces: click a dot to see them.</p>
+     ${regs.map(r=>`<div class="lg ${litP===r?'on':''}" data-p="${esc(r)}"><i style="background:${RC[r]};width:14px;height:14px"></i><span class="nm">${esc(r)}</span><span class="n">${data.nodes.filter(n=>n.e.region===r&&n.e.on).length}</span></div>`).join('')}
+     ${off&&!hideOff?`<div class="lg">${R.img('🚩','')}<span class="nm">Off-topic (AI)</span><i style="background:#d6cec1"></i><span class="n">${off}</span></div>`:''}`;
+    return}
   const P=wk.priorities.filter(p=>p.entry_ids.length), off=data.nodes.filter(n=>!n.e.on).length;
   side.innerHTML=`<div class="note">${data.nodes.length} entries · ${esc(R.short(wk).topic)}</div><h3>${esc(wk.question_en)}</h3>
    ${P.map(p=>`<div class="lg ${litP===p.name_en?'on':''}" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'')}<span class="nm">${esc(p.name_en)}</span><i style="background:${C[p.name_en]}"></i><span class="n">${p.entry_ids.length}</span></div>`).join('')}
@@ -169,24 +183,24 @@ function legend(){
 }
 function showEntry(e){
   const ns=[...(nbrs.get(e.id)||[])].map(id=>byId[id]).slice(0,4);
-  side.innerHTML=`<button class="back" id="bk">← All priorities</button>
-   <div style="margin-top:12px">${e.on?`<span class="chip">${R.pic(e.priority)} ${esc(e.priority)}</span>`:`<span class="chip bad">${R.img('🚩')} Off-topic: ${esc(e.off_topic||'')}</span>`}</div>
+  side.innerHTML=`<button class="back" id="bk">← Back</button>
+   <div style="margin-top:12px">${wk.all?`<span class="chip"><i style="width:9px;height:9px;border-radius:50%;background:${RC[e.region]}"></i>${esc(grp(e))}</span>`:''}${e.on?`<span class="chip">${R.pic(e.priority)} ${esc(e.priority)}</span>`:`<span class="chip bad">${R.img('🚩')} Off-topic: ${esc(e.off_topic||'')}</span>`}</div>
    <h3>${esc(e.title)}</h3><p style="margin:0;font-size:14px">${esc(e.sum_en)}</p>
    <div class="orig">${esc((e.local||e.idn||'').slice(0,220))}${(e.local||'').length>220?'…':''}</div>
    <div class="note">${esc(e.lang||'')} · ${e.score?`AI score ${e.score.total}`:'not scored'}</div>
-   ${ns.length?`<h4 class="kicker" style="margin:16px 0 4px">Closest ideas</h4>${ns.map(n=>`<a class="nb" data-go="${n.id}">${esc(n.title)}</a>`).join('')}`:''}
+   ${ns.length?`<h4 class="kicker" style="margin:16px 0 4px">Closest ideas</h4>${ns.map(n=>`<a class="nb" data-go="${n.id}">${n.region!==e.region?`<span class="chip" style="font-size:11px;margin:0 6px 2px 0"><i style="width:8px;height:8px;border-radius:50%;background:${RC[n.region]}"></i>${esc(R.short(n).region)}</span>`:''}${esc(n.title)}</a>`).join('')}`:''}
    <p style="margin-top:14px"><a class="btn dark" href="jury.html#id=${e.id}">Review in jury desk</a> <a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">Wiki ↗</a></p>`;
 }
 side.onclick=ev=>{const t=ev.target;
   if(t.id==='bk'){sel=null;legend();return}
   const g=t.closest('[data-go]'); if(g){sel=g.dataset.go;const n=data.nodes.find(n=>n.id===sel);showEntry(byId[sel]);if(mode==='2d'&&n){G.centerAt(n.x,n.y,600);G.zoom(3,600)}else G.nodeColor(G.nodeColor());return}
   const l=t.closest('.lg'); if(l&&l.dataset.p){litP=litP===l.dataset.p?null:l.dataset.p;sel=null;legend();if(mode==='3d')G.nodeColor(G.nodeColor());
-    if(litP&&mode==='2d'){const ns=data.nodes.filter(n=>n.p===litP);if(ns.length)G.zoomToFit(600,60,n=>n.p===litP)}}
+    if(litP&&mode==='2d'){const f=n=>wk.all?n.e.region===litP:n.p===litP;if(data.nodes.some(f))G.zoomToFit(600,60,f)}}
 };
 document.querySelector('.modes').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='off'){hideOff=!hideOff;b.classList.toggle('on',hideOff);build();return}
   mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));build()};
-const h=new URLSearchParams(location.hash.slice(1)); if(h.get('w')) wk=W[+h.get('w')]||wk;
+const h=new URLSearchParams(location.hash.slice(1)); wk=!h.get('w')||h.get('w')==='all'?ALL:(W[+h.get('w')]||W[0]);
 window.RG=()=>({G,data});
 pick(wk);
 addEventListener('resize',()=>G&&G.width(el.clientWidth).height(el.clientHeight));
