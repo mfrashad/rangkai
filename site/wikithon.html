@@ -3,118 +3,93 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rangkai · writer view (concept)</title>
 <link rel="stylesheet" href="common.css">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <script src="common.js"></script>
 <style>
-body{background:#fff;font-family:Roboto,Inter,sans-serif}
-.w{max-width:1240px;margin:0 auto;padding:0 20px}
-.strip{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
-.concept{background:#fff4e6;border:1px dashed #e0b98f;color:#7a4a1c;border-radius:999px;padding:4px 14px;font-size:12px}
-h1.wt{font:500 34px Roboto,sans-serif;margin:18px 0 20px}
-.banner{position:relative;min-height:210px;display:flex;flex-direction:column;justify-content:center;padding:34px 48px;color:#fff;overflow:hidden;
-  background:radial-gradient(ellipse at 20% 30%,#5a4636 0,transparent 55%),radial-gradient(ellipse at 80% 70%,#4a3a2e 0,transparent 50%),repeating-linear-gradient(115deg,#2b2420 0 3px,#332a24 3px 7px),#2b2420}
-.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0008,#0002)}
-.banner *{position:relative;z-index:1}
-.banner .q{font:400 clamp(24px,3vw,38px)/1.25 Kalam,cursive;max-width:1050px}
-.banner .loc{font:400 17px/1.4 Kalam,cursive;opacity:.75;margin-top:10px;max-width:1000px}
-.rb{display:inline-flex;align-items:center;gap:8px;background:#7c0a0e;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:400 17px Roboto;text-decoration:none;cursor:pointer;margin:22px 10px 0 0}
-.rb.ghost{background:#fff;color:#7c0a0e;border:1.5px solid #7c0a0e}
-h2.s{font:500 28px Roboto,sans-serif;margin:30px 0 16px;display:flex;align-items:center;gap:10px}
-.new{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;background:#ffe27a;color:#5b4300;border-radius:999px;padding:3px 9px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
-.card{position:relative;background:#3d1214;color:#fff;min-height:250px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden;text-decoration:none}
-.card:hover{background:#4d171a}
-.card .meta{font-size:16px;line-height:1.45;opacity:.85}
-.card .meta b{font-weight:500;opacity:1;display:block}
-.card .t{font:500 21px/1.3 Roboto;text-transform:uppercase;word-break:break-word}
-.card .em{position:absolute;right:14px;top:16px;width:84px;height:84px;opacity:.95}
-.card.p .t{position:relative;z-index:1}
-.card.p .t{font-size:22px}
-.card.p .n{font:700 44px/1 Roboto}
-.card.on{outline:4px solid #ffe27a;outline-offset:-4px}
-.card .tag{display:inline-flex;align-items:center;gap:5px;background:#ffffff22;border-radius:999px;padding:2px 9px;font-size:12px;margin-top:8px;width:max-content;max-width:100%}
-.card .tag img{width:16px;height:16px}
-.card.off{background:#5a4c48}
-.filt{display:flex;align-items:center;gap:10px;margin:-4px 0 16px;font-size:15px}
-.filt button{border:1px solid #7c0a0e;background:#fff;color:#7c0a0e;border-radius:999px;padding:3px 10px;cursor:pointer}
-.more{display:block;margin:26px auto 0}
-.fitbox{display:grid;grid-template-columns:1fr 1fr;gap:26px;background:#f7f1e6;padding:24px;margin-top:8px}
-.fitbox select{width:100%;font:15px Roboto;padding:10px;border:1px solid #cdbfa8;background:#fff;margin:10px 0}
-.fitbox .txt{font:italic 15px/1.5 Georgia,serif;color:#4a453e}
-.fit{display:flex;gap:14px;align-items:center}.fit img{width:60px;height:60px}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.qhero{text-align:center;padding:36px 0 20px;max-width:860px;margin:0 auto}
+.qhero h1{font-size:clamp(28px,4vw,42px);margin:12px auto}
+.qhero .en{color:var(--mute)}
+.concept{display:inline-block;background:#fff4e6;border:1px dashed #e0b98f;color:#7a4a1c;border-radius:999px;padding:4px 14px;font-size:12px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;text-align:center;transition:transform .12s,border-color .12s}
+.pc:hover{transform:translateY(-3px);border-color:var(--ink)}
+.pc img{width:64px;height:64px}
+.pc .n{font:700 30px/1 Fraunces,serif;margin:8px 0 6px}
+.pc h3{font:600 15px/1.3 Inter}
+.pc .en{font-size:12px;color:var(--mute);margin-top:3px}
+.pc .bar{height:6px;border-radius:99px;background:var(--chip);margin-top:12px;overflow:hidden}
+.pc .bar i{display:block;height:100%}
+.you{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.you select{width:100%;font:14px Inter;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;margin:10px 0}
+.got{background:#faf6ef;border-radius:14px;padding:14px;font:italic 15px/1.5 Fraunces,serif;color:#4a453e}
+.fit{display:flex;gap:14px;align-items:center}
+.fit img{width:56px;height:56px;flex:none}
+.rare{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.rare div{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:transform .12s,border-color .12s}
+.rare div:hover{transform:translateY(-3px);border-color:var(--ink)}
+.rare img{width:44px;height:44px;flex:none}
+.rare b{font:600 15px/1.35 Inter;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.modal{position:fixed;inset:0;background:#1d1b1866;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
 .modal.on{display:flex}
-.modal .box{background:#fff;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:26px;position:relative}
-.modal .x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:22px;cursor:pointer}
-.modal .orig{font:italic 16px/1.55 Georgia,serif;background:#f7f1e6;padding:14px;white-space:pre-wrap;margin:12px 0}
-@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.fitbox{grid-template-columns:1fr}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.banner{padding:26px 22px}}
+.modal .card{background:var(--bg);border-radius:20px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:24px;position:relative}
+.modal .x{position:absolute;right:14px;top:12px;border:0;background:none;font-size:20px;cursor:pointer}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
+@media(max-width:860px){.you,.rare{grid-template-columns:1fr}}
 </style></head>
 <body>
 <script>R.nav('wikithon.html')</script>
-<div class="w">
-<div class="strip"><div id="pick"></div><span class="concept">Concept: BASAibu's Wikithon page with Rangkai added. Not their real page.</span></div>
-<h1 class="wt" id="wt"></h1>
-<div class="banner"><div class="q" id="q"></div><div class="loc" id="loc"></div></div>
-<a class="rb" id="instr" target="_blank" rel="noopener">Read Wikithon Instructions</a><a class="rb ghost" href="#fitsec">✍️ Before you write</a>
-
-<h2 class="s">What young people are asking for <span class="new">New · Rangkai</span></h2>
-<div class="grid" id="pri"></div>
-
-<h2 class="s" id="rh"></h2>
-<div class="filt" id="filt"></div>
-<div class="grid" id="resp"></div>
-<button class="rb ghost more" id="more">Show more</button>
-
-<h2 class="s" id="fitsec">Before you write <span class="new">New · Rangkai</span></h2>
-<div class="fitbox"><div><p style="margin:0">See where an idea fits before you submit. Try it with a real entry:</p><select id="sample"></select><div class="txt" id="got"></div></div><div id="fit"></div></div>
+<div class="wrap">
+<div style="display:flex;justify-content:center;margin-top:20px"><div id="pick"></div></div>
+<p class="note" style="text-align:center;margin:8px 0 0">See it <a href="basaibu-style.html">inside BASAibu's own page style</a></p>
+<div class="qhero" id="hero"></div>
+<section style="margin-top:10px">
+  <h2>Apa kata anak muda lain</h2>
+  <p class="note">What other young people have said so far. Tap a card to read them.</p>
+  <div class="pp" id="pp"></div>
+</section>
+<section class="panel">
+  <div class="you">
+    <div><h2>Sebelum kamu kirim</h2><p class="note">Before you submit, see where your idea fits. Try it with a real entry.</p><select id="sample"></select><div class="got" id="got"></div></div>
+    <div id="fit"></div>
+  </div>
+</section>
+<section>
+  <h2>Ide langka</h2>
+  <p class="note">Rare ideas: few people raised them, easy to miss. Tap to read.</p>
+  <div class="rare" id="rare"></div>
+</section>
 </div>
-<div class="modal" id="modal"><div class="box"><button class="x">✕</button><div id="mbody"></div></div></div>
+<div class="modal" id="modal"><div class="card"><button class="x">✕</button><div id="mbody"></div></div></div>
 <script>
 (async()=>{
 const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e])), W=D.wikithons;
-const HOST={'Bali':'basaibubali.org','South Kalimantan':'basaibukalimantan.org','West Nusa Tenggara':'basaibuntb.org','South Sulawesi':'basaibusulsel.org'};
-let w=W[0], pri=null, shown=12;
-const pool=()=>D.entries.filter(e=>e.region===w.region&&e.wikithon===w.wikithon);
+let w=W[0], C;
 function draw(){
-  R.picker(document.getElementById('pick'),W,w,x=>{w=x;pri=null;shown=12;draw()});
-  const ql=w.question_local||{}, loc=Object.entries(ql).find(([k])=>/^Wikithon question/.test(k)&&!/ (en|id)$/.test(k))?.[1];
-  document.getElementById('wt').textContent=w.wikithon;
-  document.getElementById('q').textContent=w.question_en;
-  document.getElementById('loc').textContent=loc||ql['Wikithon question id']||'';
-  document.getElementById('instr').href=`https://${HOST[w.region]}/Wikithon:${encodeURIComponent(w.wikithon.replace(/ /g,'_'))}`;
-  const P=w.priorities.filter(p=>!R.isOther(p.name_en)&&p.entry_ids.length).slice(0,8);
-  document.getElementById('pri').innerHTML=P.map(p=>`<div class="card p ${pri===p.name_en?'on':''}" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'em')}
-    <div class="meta"><span class="n">${p.entry_ids.length}</span><br>responses</div><div class="t">${esc(p.name_id||p.name_en)}</div></div>`).join('');
-  resp();
+  C=R.colors(w); R.picker(document.getElementById('pick'),W,w,x=>{w=x;draw()});
+  const ql=w.question_local||{}, P=w.priorities.filter(p=>!R.isOther(p.name_en)&&p.entry_ids.length), mx=Math.max(...P.map(p=>p.entry_ids.length));
+  document.getElementById('hero').innerHTML=`<span class="concept">Concept · not BASAibu's real page</span>
+    <h1>${esc(ql['Wikithon question id']||w.question_en)}</h1><div class="en">${esc(w.question_en)}</div>
+    <p class="note">${w.filed} entri · ${P.length} prioritas bersama</p>`;
+  document.getElementById('pp').innerHTML=P.map(p=>`<div class="pc" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'')}<div class="n">${p.entry_ids.length}</div><h3>${esc(p.name_id||p.name_en)}</h3><div class="en">${esc(p.name_en)}</div>
+    <div class="bar"><i style="width:${100*p.entry_ids.length/mx}%;background:${C[p.name_en]}"></i></div></div>`).join('');
   const sample=P.flatMap(p=>p.entry_ids.slice(0,2)).map(id=>byId[id]).filter(Boolean);
-  const s=document.getElementById('sample'); s.innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join(''); s.onchange=fit; fit();
-}
-function resp(){
-  const L=pool().filter(e=>!pri||e.priority===pri).sort((a,b)=>(b.on-a.on)||(b.date||'').localeCompare(a.date||''));
-  document.getElementById('rh').textContent=`Responses (${L.length})`;
-  document.getElementById('filt').innerHTML=pri?`Showing ${R.pic(pri)} <b>${esc(w.priorities.find(p=>p.name_en===pri)?.name_id||pri)}</b> <button data-clr="1">✕ show all</button>`:'';
-  document.getElementById('resp').innerHTML=L.slice(0,shown).map(e=>`<div class="card ${e.on?'':'off'}" data-e="${e.id}">
-    <div class="meta"><b>${esc(e.lang||'')}</b>${esc(e.date||'')}${e.on&&e.priority?`<br><span class="tag">${R.pic(e.priority)} ${esc(w.priorities.find(p=>p.name_en===e.priority)?.name_id||e.priority)}</span>`:`<br><span class="tag">💬 topik lain</span>`}</div>
-    <div class="t">${esc(e.title)}</div></div>`).join('');
-  document.getElementById('more').style.display=L.length>shown?'block':'none';
+  const sel=document.getElementById('sample'); sel.innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join(''); sel.onchange=fit; fit();
+  const rare=(w.outliers||[]).map(id=>byId[id]).filter(Boolean).slice(0,3);
+  document.getElementById('rare').innerHTML=rare.map(e=>`<div data-e="${e.id}">${e.on&&e.priority?R.pic(e.priority,''):R.img('💡','')}<b>${esc(e.title)}</b></div>`).join('')||'<p class="note">None flagged for this Wikithon.</p>';
 }
 function fit(){const e=byId[document.getElementById('sample').value]; if(!e)return; const p=w.priorities.find(x=>x.name_en===e.priority), same=p.entry_ids.length-1, sc=e.score;
-  document.getElementById('got').textContent=(e.local||e.idn||'').slice(0,240)+'…';
-  document.getElementById('fit').innerHTML=`<div class="fit">${R.pic(p.name_en,'')}<div><div style="opacity:.7">Idemu masuk</div><div style="font:500 22px Roboto">${esc(p.name_id||p.name_en)}</div><div style="opacity:.7">bersama ${same} entri lain</div></div></div>
-   <p style="margin-top:16px;font-size:16px">${sc&&sc.applicability<4?`💡 <b>Saran:</b> juri memberi bobot 50% pada penerapan. Tulis siapa yang menjalankan, di mana, dan bagaimana mengukurnya.`:`👍 <b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya beda dari ${same} entri lain?`}</p>`}
+  document.getElementById('got').textContent=(e.local||e.idn||'').slice(0,130)+'…';
+  document.getElementById('fit').innerHTML=`<div class="fit">${R.pic(p.name_en,'')}<div><div class="note">Idemu masuk</div><h3 style="font:700 22px Fraunces,serif">${esc(p.name_id||p.name_en)}</h3><div class="note">bersama ${same} entri lain · with ${same} others</div></div></div>
+   <p style="margin-top:16px;font-size:15px">${sc&&sc.applicability<4?`${R.img('💡')} <b>Saran:</b> juri memberi bobot 50% pada penerapan. Tulis siapa yang menjalankan, di mana, dan bagaimana mengukurnya.`:`${R.img('👍')} <b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya beda dari ${same} entri lain?`}</p>`}
 const M=document.getElementById('modal');
 M.onclick=e=>{if(e.target===M||e.target.classList.contains('x'))M.classList.remove('on')};
 addEventListener('keydown',e=>{if(e.key==='Escape')M.classList.remove('on')});
-document.addEventListener('click',ev=>{
-  const p=ev.target.closest('[data-p]'); if(p){pri=pri===p.dataset.p?null:p.dataset.p;shown=12;draw();document.getElementById('rh').scrollIntoView({behavior:'smooth'});return}
-  if(ev.target.closest('[data-clr]')){pri=null;draw();return}
-  if(ev.target.id==='more'){shown+=12;resp();return}
-  const c=ev.target.closest('[data-e]'); if(c){const e=byId[c.dataset.e];
-    document.getElementById('mbody').innerHTML=`${e.on?`<span class="chip">${R.pic(e.priority)} ${esc(e.priority)}</span>`:''}<h2 style="font:500 24px Roboto;margin:10px 0">${esc(e.title)}</h2>
-      <p style="margin:0">${esc(e.sum_id||e.sum_en)}</p><div class="orig">${esc(e.local||e.idn||e.en)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener">Baca di wiki ↗</a>`;
-    M.classList.add('on');M.querySelector('.box').scrollTop=0}
-});
+document.getElementById('rare').onclick=ev=>{const t=ev.target.closest('[data-e]');if(!t)return;const e=byId[t.dataset.e];
+  document.getElementById('mbody').innerHTML=`<div class="fit">${e.priority?R.pic(e.priority,''):''}<h2 style="margin:0">${esc(e.title)}</h2></div><p style="font-size:16px">${esc(e.sum_id||e.sum_en)}</p><p class="note">${esc(e.sum_en)}</p><a class="note" href="${esc(e.url)}" target="_blank" rel="noopener">Baca aslinya ↗</a>`;
+  M.classList.add('on')};
+document.getElementById('pp').onclick=ev=>{const t=ev.target.closest('[data-p]');if(!t)return;const p=w.priorities.find(x=>x.name_en===t.dataset.p), ents=p.entry_ids.map(id=>byId[id]).filter(Boolean);
+  document.getElementById('mbody').innerHTML=`<div class="fit">${R.pic(p.name_en,'')}<div><h2 style="margin:0">${esc(p.name_id||p.name_en)}</h2><div class="note">${ents.length} suara · ${esc(p.name_en)}</div></div></div>
+   ${ents.map(e=>`<div class="ent"><b>${esc(e.title)}</b><div>${esc(e.sum_id||e.sum_en)}</div><a class="note" href="${esc(e.url)}" target="_blank" rel="noopener">Baca aslinya ↗</a></div>`).join('')}`;
+  M.classList.add('on'); M.querySelector('.card').scrollTop=0};
 draw();
 })();
 R.footer();

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · writer view (concept)</title>
+<link rel="stylesheet" href="common.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<script src="common.js"></script>
+<style>
+body{background:#fff;font-family:Roboto,Inter,sans-serif}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.concept{background:#fff4e6;border:1px dashed #e0b98f;color:#7a4a1c;border-radius:999px;padding:4px 14px;font-size:12px}
+h1.wt{font:500 34px Roboto,sans-serif;margin:18px 0 20px}
+.banner{position:relative;min-height:210px;display:flex;flex-direction:column;justify-content:center;padding:34px 48px;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse at 20% 30%,#5a4636 0,transparent 55%),radial-gradient(ellipse at 80% 70%,#4a3a2e 0,transparent 50%),repeating-linear-gradient(115deg,#2b2420 0 3px,#332a24 3px 7px),#2b2420}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0008,#0002)}
+.banner *{position:relative;z-index:1}
+.banner .q{font:400 clamp(24px,3vw,38px)/1.25 Kalam,cursive;max-width:1050px}
+.banner .loc{font:400 17px/1.4 Kalam,cursive;opacity:.75;margin-top:10px;max-width:1000px}
+.rb{display:inline-flex;align-items:center;gap:8px;background:#7c0a0e;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:400 17px Roboto;text-decoration:none;cursor:pointer;margin:22px 10px 0 0}
+.rb.ghost{background:#fff;color:#7c0a0e;border:1.5px solid #7c0a0e}
+h2.s{font:500 28px Roboto,sans-serif;margin:30px 0 16px;display:flex;align-items:center;gap:10px}
+.new{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;background:#ffe27a;color:#5b4300;border-radius:999px;padding:3px 9px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.card{position:relative;background:#3d1214;color:#fff;min-height:250px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden;text-decoration:none}
+.card:hover{background:#4d171a}
+.card .meta{font-size:16px;line-height:1.45;opacity:.85}
+.card .meta b{font-weight:500;opacity:1;display:block}
+.card .t{font:500 21px/1.3 Roboto;text-transform:uppercase;word-break:break-word}
+.card .em{position:absolute;right:14px;top:16px;width:84px;height:84px;opacity:.95}
+.card.p .t{position:relative;z-index:1}
+.card.p .t{font-size:22px}
+.card.p .n{font:700 44px/1 Roboto}
+.card.on{outline:4px solid #ffe27a;outline-offset:-4px}
+.card .tag{display:inline-flex;align-items:center;gap:5px;background:#ffffff22;border-radius:999px;padding:2px 9px;font-size:12px;margin-top:8px;width:max-content;max-width:100%}
+.card .tag img{width:16px;height:16px}
+.card.off{background:#5a4c48}
+.filt{display:flex;align-items:center;gap:10px;margin:-4px 0 16px;font-size:15px}
+.filt button{border:1px solid #7c0a0e;background:#fff;color:#7c0a0e;border-radius:999px;padding:3px 10px;cursor:pointer}
+.more{display:block;margin:26px auto 0}
+.fitbox{display:grid;grid-template-columns:1fr 1fr;gap:26px;background:#f7f1e6;padding:24px;margin-top:8px}
+.fitbox select{width:100%;font:15px Roboto;padding:10px;border:1px solid #cdbfa8;background:#fff;margin:10px 0}
+.fitbox .txt{font:italic 15px/1.5 Georgia,serif;color:#4a453e}
+.fit{display:flex;gap:14px;align-items:center}.fit img{width:60px;height:60px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:#fff;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:26px;position:relative}
+.modal .x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:22px;cursor:pointer}
+.modal .orig{font:italic 16px/1.55 Georgia,serif;background:#f7f1e6;padding:14px;white-space:pre-wrap;margin:12px 0}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.fitbox{grid-template-columns:1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.banner{padding:26px 22px}}
+</style></head>
+<body>
+<script>R.nav('wikithon.html')</script>
+<div class="w">
+<div class="strip"><div id="pick"></div><span class="concept">Concept: BASAibu's Wikithon page with Rangkai added. Not their real page. <a href="wikithon.html">Rangkai style</a></span></div>
+<h1 class="wt" id="wt"></h1>
+<div class="banner"><div class="q" id="q"></div><div class="loc" id="loc"></div></div>
+<a class="rb" id="instr" target="_blank" rel="noopener">Read Wikithon Instructions</a><a class="rb ghost" href="#fitsec">✍️ Before you write</a>
+
+<h2 class="s">What young people are asking for <span class="new">New · Rangkai</span></h2>
+<div class="grid" id="pri"></div>
+
+<h2 class="s" id="rh"></h2>
+<div class="filt" id="filt"></div>
+<div class="grid" id="resp"></div>
+<button class="rb ghost more" id="more">Show more</button>
+
+<h2 class="s" id="fitsec">Before you write <span class="new">New · Rangkai</span></h2>
+<div class="fitbox"><div><p style="margin:0">See where an idea fits before you submit. Try it with a real entry:</p><select id="sample"></select><div class="txt" id="got"></div></div><div id="fit"></div></div>
+</div>
+<div class="modal" id="modal"><div class="box"><button class="x">✕</button><div id="mbody"></div></div></div>
+<script>
+(async()=>{
+const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e])), W=D.wikithons;
+const HOST={'Bali':'basaibubali.org','South Kalimantan':'basaibukalimantan.org','West Nusa Tenggara':'basaibuntb.org','South Sulawesi':'basaibusulsel.org'};
+let w=W[0], pri=null, shown=12;
+const pool=()=>D.entries.filter(e=>e.region===w.region&&e.wikithon===w.wikithon);
+function draw(){
+  R.picker(document.getElementById('pick'),W,w,x=>{w=x;pri=null;shown=12;draw()});
+  const ql=w.question_local||{}, loc=Object.entries(ql).find(([k])=>/^Wikithon question/.test(k)&&!/ (en|id)$/.test(k))?.[1];
+  document.getElementById('wt').textContent=w.wikithon;
+  document.getElementById('q').textContent=w.question_en;
+  document.getElementById('loc').textContent=loc||ql['Wikithon question id']||'';
+  document.getElementById('instr').href=`https://${HOST[w.region]}/Wikithon:${encodeURIComponent(w.wikithon.replace(/ /g,'_'))}`;
+  const P=w.priorities.filter(p=>!R.isOther(p.name_en)&&p.entry_ids.length).slice(0,8);
+  document.getElementById('pri').innerHTML=P.map(p=>`<div class="card p ${pri===p.name_en?'on':''}" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'em')}
+    <div class="meta"><span class="n">${p.entry_ids.length}</span><br>responses</div><div class="t">${esc(p.name_id||p.name_en)}</div></div>`).join('');
+  resp();
+  const sample=P.flatMap(p=>p.entry_ids.slice(0,2)).map(id=>byId[id]).filter(Boolean);
+  const s=document.getElementById('sample'); s.innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join(''); s.onchange=fit; fit();
+}
+function resp(){
+  const L=pool().filter(e=>!pri||e.priority===pri).sort((a,b)=>(b.on-a.on)||(b.date||'').localeCompare(a.date||''));
+  document.getElementById('rh').textContent=`Responses (${L.length})`;
+  document.getElementById('filt').innerHTML=pri?`Showing ${R.pic(pri)} <b>${esc(w.priorities.find(p=>p.name_en===pri)?.name_id||pri)}</b> <button data-clr="1">✕ show all</button>`:'';
+  document.getElementById('resp').innerHTML=L.slice(0,shown).map(e=>`<div class="card ${e.on?'':'off'}" data-e="${e.id}">
+    <div class="meta"><b>${esc(e.lang||'')}</b>${esc(e.date||'')}${e.on&&e.priority?`<br><span class="tag">${R.pic(e.priority)} ${esc(w.priorities.find(p=>p.name_en===e.priority)?.name_id||e.priority)}</span>`:`<br><span class="tag">💬 topik lain</span>`}</div>
+    <div class="t">${esc(e.title)}</div></div>`).join('');
+  document.getElementById('more').style.display=L.length>shown?'block':'none';
+}
+function fit(){const e=byId[document.getElementById('sample').value]; if(!e)return; const p=w.priorities.find(x=>x.name_en===e.priority), same=p.entry_ids.length-1, sc=e.score;
+  document.getElementById('got').textContent=(e.local||e.idn||'').slice(0,240)+'…';
+  document.getElementById('fit').innerHTML=`<div class="fit">${R.pic(p.name_en,'')}<div><div style="opacity:.7">Idemu masuk</div><div style="font:500 22px Roboto">${esc(p.name_id||p.name_en)}</div><div style="opacity:.7">bersama ${same} entri lain</div></div></div>
+   <p style="margin-top:16px;font-size:16px">${sc&&sc.applicability<4?`💡 <b>Saran:</b> juri memberi bobot 50% pada penerapan. Tulis siapa yang menjalankan, di mana, dan bagaimana mengukurnya.`:`👍 <b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya beda dari ${same} entri lain?`}</p>`}
+const M=document.getElementById('modal');
+M.onclick=e=>{if(e.target===M||e.target.classList.contains('x'))M.classList.remove('on')};
+addEventListener('keydown',e=>{if(e.key==='Escape')M.classList.remove('on')});
+document.addEventListener('click',ev=>{
+  const p=ev.target.closest('[data-p]'); if(p){pri=pri===p.dataset.p?null:p.dataset.p;shown=12;draw();document.getElementById('rh').scrollIntoView({behavior:'smooth'});return}
+  if(ev.target.closest('[data-clr]')){pri=null;draw();return}
+  if(ev.target.id==='more'){shown+=12;resp();return}
+  const c=ev.target.closest('[data-e]'); if(c){const e=byId[c.dataset.e];
+    document.getElementById('mbody').innerHTML=`${e.on?`<span class="chip">${R.pic(e.priority)} ${esc(e.priority)}</span>`:''}<h2 style="font:500 24px Roboto;margin:10px 0">${esc(e.title)}</h2>
+      <p style="margin:0">${esc(e.sum_id||e.sum_en)}</p><div class="orig">${esc(e.local||e.idn||e.en)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener">Baca di wiki ↗</a>`;
+    M.classList.add('on');M.querySelector('.box').scrollTop=0}
+});
+draw();
+})();
+R.footer();
+</script>
+</body></html>

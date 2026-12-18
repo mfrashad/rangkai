@@ -63,7 +63,7 @@ details{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}details
   <div id="pick" style="flex-direction:column;align-items:flex-start"></div>
   <h4>Search</h4><input type="search" id="q" placeholder="Any language">
   <h4>Queue</h4><div id="queues"></div>
-  <h4>Priority</h4><div id="pri" class="pg"></div>
+  <h4>Priority</h4><div id="pri"></div>
 </aside>
 <main class="list">
   <div class="tb"><b id="count"></b><span id="fpri"></span><span class="grow"></span><button class="btn" id="export">Export shortlist</button></div>
@@ -90,7 +90,7 @@ function list(){const q=F.q.toLowerCase(), qf=Q.find(x=>x[0]===F.queue)[3];
 function render(){
   const P=pool();
   document.getElementById('queues').innerHTML=Q.map(([k,i,t,f])=>`<div class="q ${F.queue===k?'on':''}" data-q="${k}">${R.img(i,'')}<span>${t}</span><span class="n">${P.filter(f).length}</span></div>`).join('');
-  document.getElementById('pri').innerHTML=wk.priorities.filter(p=>p.entry_ids.length).map(p=>`<div class="pr ${F.pri===p.name_en?'on':''}" data-p="${esc(p.name_en)}" title="${esc(p.name_en)}">${R.pic(p.name_en,'')}<span>${p.entry_ids.length}</span></div>`).join('');
+  document.getElementById('pri').innerHTML=wk.priorities.filter(p=>p.entry_ids.length).map(p=>`<div class="pr ${F.pri===p.name_en?'on':''}" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'')}<span style="line-height:1.25">${esc(p.name_en)}</span><span class="n">${p.entry_ids.length}</span></div>`).join('');
   document.getElementById('fpri').innerHTML=F.pri?`<span class="fchip" data-clr="1">${R.pic(F.pri)} ${esc(F.pri)} ✕</span>`:'';
   const L=list();
   document.getElementById('count').textContent=`${L.length} entries`;
