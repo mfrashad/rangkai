@@ -113,6 +113,7 @@ function dim(n){
   return false;
 }
 function build(){
+  hover=null;
   data=graphData(); if(wk.all){C={};data.nodes.forEach(n=>{if(n.p)C[n.p]=RC[n.e.region]})} else C=R.colors(wk);
   if(G){G.pauseAnimation&&G.pauseAnimation(); G._destructor&&G._destructor();}
   el.innerHTML='';
@@ -195,7 +196,7 @@ side.onclick=ev=>{const t=ev.target;
   if(t.id==='bk'){sel=null;legend();return}
   const g=t.closest('[data-go]'); if(g){sel=g.dataset.go;const n=data.nodes.find(n=>n.id===sel);showEntry(byId[sel]);if(mode==='2d'&&n){G.centerAt(n.x,n.y,600);G.zoom(3,600)}else G.nodeColor(G.nodeColor());return}
   const l=t.closest('.lg'); if(l&&l.dataset.p){litP=litP===l.dataset.p?null:l.dataset.p;sel=null;legend();if(mode==='3d')G.nodeColor(G.nodeColor());
-    if(litP&&mode==='2d'){const f=n=>wk.all?n.e.region===litP:n.p===litP;if(data.nodes.some(f))G.zoomToFit(600,60,f)}}
+    if(litP&&mode==='2d'){const f=n=>wk.all?n.e.region===litP:n.p===litP;if(data.nodes.some(f)){G.zoomToFit(600,60,f);setTimeout(()=>{if(G.zoom()>1.4)G.zoom(1.4,300)},650)}}}
 };
 document.querySelector('.modes').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='off'){hideOff=!hideOff;b.classList.toggle('on',hideOff);build();return}
