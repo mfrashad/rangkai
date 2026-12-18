@@ -28,7 +28,7 @@ def run(batch):
             'original':(e['text_local'] or '')[:1500],'indonesian':(e['text_id'] or '')[:1500],'english':(e['text_en'] or '')[:1500]} for e in batch]
     return call(P+json.dumps(items,ensure_ascii=False),S)
 B=[todo[i:i+20] for i in range(0,len(todo),20)]
-with ThreadPoolExecutor(4) as ex:
+with ThreadPoolExecutor(8) as ex:
     for res in ex.map(run,B):
         for r in res: T[r['id']]=r
         json.dump(T,open(cache,'w'),ensure_ascii=False,indent=1)

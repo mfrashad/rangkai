@@ -67,7 +67,7 @@ footer{padding:30px 0 60px;color:var(--mute);font-size:13px}
   <div class="kicker">Open-source prototype · Rangkai</div>
   <h1 data-t="h1">What are young people across Indonesia's local-language wikis asking for?</h1>
   <p class="lede" data-t="lede">Young Indonesians write policy ideas for BASAibu Wikithons in Banjarese, Buginese, Makassarese and other local languages. There are too many entries, in too many languages, for writers, staff and juries to read them all. Rangkai reads each entry in its original language, tags what it asks for and who should act, then groups entries into shared priorities, ranked by how many young people raised them.</p>
-  <p class="note" data-t="note">Independent prototype by Rashad, not made by or with BASAibu. Built on public Wayback Machine snapshots of the BASAsulsel and BASAkalimantan wikis, so it shows past Wikithons, not live data. AI tags can be wrong: every priority links to the original entries.</p>
+  <p class="note" data-t="note">Independent prototype by Rashad, not made by or with BASAibu. Built on entries read from the wikis' public pages on 18 December 2026 (the newest entries from each wiki). AI tags can be wrong: every priority links to the original entries.</p>
   <div class="stats" id="stats"></div>
 </header>
 
@@ -84,7 +84,7 @@ footer{padding:30px 0 60px;color:var(--mute);font-size:13px}
   <ol>
     <li><b>Read:</b> each entry is read in its original language, with the community translations as help.</li>
     <li><b>Tag:</b> a model writes a one-line summary in English and Indonesian, the concrete asks, who should act, and how specific the idea is.</li>
-    <li><b>Group:</b> entries in one Wikithon are grouped into shared priorities. Each priority is ranked by how many young people raised it (on live data, 60% entries and 40% community votes: the archived pages all show 0 votes, so votes are left out here), and shows which languages and age groups it came from.</li>
+    <li><b>Group:</b> entries in one Wikithon are grouped into shared priorities. Each priority is ranked by how many young people raised it (once votes are included, 60% entries and 40% community votes), and shows which languages and age groups it came from.</li>
     <li><b>Show, never hide:</b> every number links back to the original entries, so juries and writers can check the AI instead of trusting it.</li>
   </ol>
   <p><b>Prototype limits:</b> it uses a hosted model (Gemini) on archived pages. The pipeline already talks to any OpenAI-compatible server, so the same code can run on a small open model (Gemma, Qwen, SEA-LION) on BASAibu's own server. The real version would be a MediaWiki extension, tested and named with the young writers and juries themselves, with a small open model fine-tuned on entries the community has checked.</p>
@@ -97,7 +97,7 @@ footer{padding:30px 0 60px;color:var(--mute);font-size:13px}
 const T={
  id:{h1:"Apa yang diminta anak muda di wiki-wiki bahasa daerah Indonesia?",
   lede:"Anak muda Indonesia menulis ide kebijakan untuk Wikithon BASAibu dalam bahasa Banjar, Bugis, Makassar dan bahasa daerah lainnya. Entri terlalu banyak, dalam terlalu banyak bahasa, untuk dibaca semua oleh penulis, staf dan juri. Rangkai membaca setiap entri dalam bahasa aslinya, menandai apa yang diminta dan siapa yang harus bertindak, lalu mengelompokkan entri menjadi prioritas bersama, diurutkan menurut berapa banyak anak muda yang mengangkatnya.",
-  note:"Prototipe independen oleh Rashad, bukan dibuat oleh atau bersama BASAibu. Dibangun dari arsip publik Wayback Machine wiki BASAsulsel dan BASAkalimantan, jadi menampilkan Wikithon lama, bukan data langsung. Tag AI bisa salah: setiap prioritas terhubung ke entri aslinya.",
+  note:"Prototipe independen oleh Rashad, bukan dibuat oleh atau bersama BASAibu. Dibangun dari entri yang dibaca dari halaman publik wiki pada 18 Desember 2026 (entri terbaru dari setiap wiki). Tag AI bisa salah: setiap prioritas terhubung ke entri aslinya.",
   who:"Siapa yang diminta bertindak",whonote:"Dari semua entri, menurut jenis ide.",tx:"Cek terjemahan",
   txnote:"Entri yang menurut AI terjemahan Indonesia atau Inggrisnya melewatkan sesuatu dari teks asli, atau kolom \"bahasa daerah\"-nya berisi bahasa Indonesia. Di sinilah peninjau yang menguasai bahasanya sebaiknya melihat lebih dulu.",
   howh:"Cara kerja, dan apa yang akan berubah lewat fellowship"},
@@ -114,13 +114,13 @@ function render(){
   langs.forEach((l,i)=>langColor[l]=COL[i%COL.length]);
   document.getElementById('stats').innerHTML=[
    [s.entries,L=='id'?'entri dibaca':'entries read'],[s.wikithons,L=='id'?'Wikithon':'Wikithons'],
-   [langs.filter(l=>l!='Indonesian only').length,L=='id'?'bahasa daerah':'local languages'],[s.regions.length,L=='id'?'provinsi':'provinces']]
+   [langs.filter(l=>l!='Indonesian only').length,L=='id'?'bahasa daerah':'local languages'],[s.off_topic_pct+'%',L=='id'?'entri tidak menjawab pertanyaan Wikithon-nya':'of entries don\'t answer their Wikithon\'s question']]
    .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
-  document.getElementById('tabs').innerHTML=D.wikithons.map((w,i)=>`<button class="${i==cur?'on':''}" data-i="${i}">${esc(w.wikithon)}<small>${esc(w.region)} · ${w.n}</small></button>`).join('');
+  document.getElementById('tabs').innerHTML=D.wikithons.map((w,i)=>`<button class="${i==cur?'on':''}" data-i="${i}">${esc(w.wikithon)}<small>${esc(w.region)} · ${w.filed||w.n}</small></button>`).join('');
   const w=D.wikithons[cur], max=Math.max(...w.priorities.map(p=>p.score));
   const wl=new Set(w.priorities.flatMap(p=>Object.keys(p.languages)));const legend=Object.keys(langColor).filter(l=>wl.has(l)).map(l=>`<span style="--c:${langColor[l]}">${esc(l)}</span>`).join('');
-  document.getElementById('wk').innerHTML=`<div class="panel"><h2>${esc(w.wikithon)}</h2><p class="q">${esc(w.region)} · ${esc(w.question_en)}</p>
-   <p class="overview">${esc(L=='id'?w.overview_id:w.overview_en)}</p><div class="legend">${legend}</div>
+  document.getElementById('wk').innerHTML=`<div class="panel"><h2>${esc(w.wikithon)}</h2><p class="q">${esc(w.region)} · ${esc(L=='id'&&w.question_local?.['Wikithon question id']?w.question_local['Wikithon question id']:w.question_en)}${w.question_local?Object.entries(w.question_local).filter(([k])=>/question (ban|bug|mak|bjn|sas)$/.test(k)).map(([k,v])=>`<br><span style="font-style:normal">${esc(v)}</span>`).join(''):''}</p>
+   <p class="overview">${esc(L=='id'?w.overview_id:w.overview_en)}</p><p class="note">${w.n} ${L=='id'?'entri yang menjawab pertanyaan, dikelompokkan menjadi':'entries that answer the question, grouped into'} ${w.priorities.length} ${L=='id'?'prioritas. Klik prioritas untuk melihat entri aslinya.':'priorities. Click a priority to read the original entries.'}</p><div class="legend">${legend}</div>
    ${w.priorities.map((p,pi)=>{
      const segs=Object.entries(p.languages).map(([l,n])=>`<i style="width:${100*n/p.n}%;background:${langColor[l]}"></i>`).join('');
      return `<div class="prio" data-p="${pi}"><div class="prow"><h3>${esc(L=='id'?p.name_id:p.name_en)}</h3>
@@ -128,7 +128,7 @@ function render(){
       <div class="nums">${p.n} ${L=='id'?'entri':'entries'}${p.votes?` · ${p.votes} ${L=='id'?'suara':'votes'}`:''}</div></div>
       <p class="pdesc">${esc(p.description_en)}${p.who_should_act?` <span class="note">→ ${esc(p.who_should_act)}</span>`:''}</p>
       <div class="chips">${p.top_asks.map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}${Object.entries(p.ages).filter(([a])=>a!='?').map(([a,n])=>`<span class="chip">${L=='id'?'usia':'age'} ${esc(a)}: ${n}</span>`).join('')}</div>
-      <div class="entries">${p.entry_ids.map(id=>card(D.entries[id])).join('')}</div></div>`}).join('')}</div>`;
+      <div class="entries">${p.entry_ids.map(id=>card(D.entries[id])).join('')}</div></div>`}).join('')}${(w.outliers||[]).length?`<div class="prio open" style="cursor:auto"><h3>${L=='id'?'Ide spesifik yang layak dibaca juri':'Specific ideas worth a jury\'s read'}</h3><p class="pdesc">${L=='id'?'Jarang muncul, tapi konkret. Mudah tenggelam di antara ratusan entri.':'Rare but concrete. Easy to miss among hundreds of entries.'}</p><div class="entries">${w.outliers.map(id=>card(D.entries[id])).join('')}</div></div>`:''}${w.off_topic?.n?`<div class="prio"><div class="prow"><h3>${L=='id'?'Tidak menjawab pertanyaan ini':'Doesn\'t answer this question'}</h3><div class="bar" style="width:${Math.max(8,100*w.off_topic.n/w.filed)}%"><i style="width:100%;background:#cfc6b8"></i></div><div class="nums">${w.off_topic.n} ${L=='id'?'dari':'of'} ${w.filed} ${L=='id'?'entri':'entries filed here'}</div></div><p class="pdesc">${L=='id'?'Entri yang diajukan ke Wikithon ini tetapi membahas hal lain (prompt lama, esai budaya, tes). Disaring sebelum mengelompokkan, supaya juri tidak perlu membacanya satu per satu.':'Filed under this Wikithon but about something else (older prompts, cultural essays, tests). Set aside before grouping, so juries don\'t have to read them one by one.'}</p><div class="chips">${w.off_topic.topics.map(([t,n])=>`<span class="chip">${esc(t)}: ${n}</span>`).join('')}</div><div class="entries">${w.off_topic.examples.map(id=>card(D.entries[id])).join('')}</div></div>`:''}</div>`;
   const ac={};Object.values(D.entries).forEach(e=>{ac[e.actor]=ac[e.actor]||{};ac[e.actor][e.kind]=(ac[e.actor][e.kind]||0)+1});
   const kinds=[...new Set(Object.values(D.entries).map(e=>e.kind))];
   document.getElementById('actors').innerHTML=`<table><tr><th></th>${kinds.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>${Object.entries(ac).sort((a,b)=>sum(b[1])-sum(a[1])).map(([a,r])=>`<tr><td><b>${esc(a)}</b></td>${kinds.map(k=>`<td>${r[k]||''}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -142,7 +142,7 @@ function card(e){ if(!e) return '';
    <p>${esc(L=='id'?e.summary_id:e.summary_en)}</p>
    <div class="chips">${(e.asks||[]).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}${e.translation_issue?`<span class="chip warn">${L=='id'?'cek terjemahan':'check translation'}</span>`:''}</div>
    <details><summary>${L=='id'?'Terjemahan komunitas':'Community translations'}</summary><p><b>ID:</b> ${esc(e.text_id)}</p><p><b>EN:</b> ${esc(e.text_en)}</p></details>
-   <div class="meta">${esc(e.local_language||'')}${e.original_language&&e.local_language&&e.original_language!=e.local_language?` (${L=='id'?'ditulis dalam':'written in'} ${esc(e.original_language)})`:''}${e.votes?` · ${e.votes} ${L=='id'?'suara':'votes'}`:''}${e.age?' · '+esc(e.age):''}${e.affiliation?' · '+esc(e.affiliation):''} · <a href="${esc(e.archived)}" target="_blank" rel="noopener">${L=='id'?'arsip':'archived page'}</a></div></div>`}
+   <div class="meta">${esc(e.local_language||'')}${e.original_language&&e.local_language&&e.original_language!=e.local_language?` (${L=='id'?'ditulis dalam':'written in'} ${esc(e.original_language)})`:''}${e.votes?` · ${e.votes} ${L=='id'?'suara':'votes'}`:''}${e.age?' · '+esc(e.age):''}${e.affiliation?' · '+esc(e.affiliation):''} · <a href="${esc(e.archived)}" target="_blank" rel="noopener">${L=='id'?'sumber':'source'}</a></div></div>`}
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('.tabs button'); if(b){cur=+b.dataset.i;render();return}
   const l=ev.target.closest('.lang button'); if(l){L=l.dataset.l;document.querySelectorAll('.lang button').forEach(x=>x.classList.toggle('on',x==l));document.documentElement.lang=L;render();return}
