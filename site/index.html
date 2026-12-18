@@ -65,7 +65,7 @@
   <div class="in">
     <div class="eyebrow">An open-source idea for BASAibu's Wikithons</div>
     <h1>Ribuan suara anak muda.<br>Satu peta.</h1>
-    <p class="lede">Young Indonesians write to their government in Balinese and Banjarese.<br><span class="hl" style="font-style:normal;font-weight:500">Rangkai reads every entry</span>, so juries and officials can see what they're asking for.</p>
+    <p class="lede">Young Indonesians write to their government in their own languages: Balinese, Banjarese, Sasak, Makassarese.<br><span class="hl" style="font-style:normal;font-weight:500">Rangkai reads every entry</span>, so juries and officials can see what they're asking for.</p>
     <div class="ctas">
       <a class="btn" href="#map-sec">See the idea map ↓</a>
       <a class="link" href="jury.html">Or open the jury desk →</a>
@@ -80,7 +80,7 @@
 <section id="map-sec">
   <div class="maphead">
     <div><h2>The idea map</h2><p class="sub" id="showing"></p></div>
-    <div class="seg" id="wk"></div>
+    <div class="picker" id="wk"></div>
   </div>
   <p class="qtitle" id="question"></p>
   <div class="box mapbox">
@@ -101,7 +101,7 @@
   <div class="health">
     <div class="e">🔒</div>
     <div><b>And one thing on basaibu.org itself</b>
-      <p>The organisation's WordPress homepage (not the wikis) has hidden gambling spam: the words "plinko" and "chicken road game" inside the vision paragraph, and links to four casino and spam sites. Usually that means an outdated plugin or a leaked admin login, and search engines can flag the site for it. Fix: update WordPress and its plugins, reset admin passwords with 2FA, and run a malware scan. Seen 18 Dec 2026. The 1,578 wiki pages read for this prototype were clean.</p></div>
+      <p>The organisation's WordPress homepage (not the wikis) has hidden gambling spam: the words "plinko" and "chicken road game" inside the vision paragraph, and links to four casino and spam sites. Usually that means an outdated plugin or a leaked admin login, and search engines can flag the site for it. Fix: update WordPress and its plugins, reset admin passwords with 2FA, and run a malware scan. Seen 18 Dec 2026. The 3,442 wiki pages read for this prototype, across four wikis, had none.</p></div>
   </div>
 </section>
 
@@ -119,7 +119,7 @@
 
 <div class="band"><div class="wrap">
   <h2>Try it with real entries</h2>
-  <p class="lede" style="color:#e4f5ea">Everything here uses entries from the Bali and South Kalimantan Wikithons.</p>
+  <p class="lede" style="color:#e4f5ea">Everything here uses real entries from BASAibu's wikis in Bali, South Kalimantan, West Nusa Tenggara and South Sulawesi.</p>
   <div class="row"><a class="btn white" href="jury.html">Open the jury desk →</a><a class="btn white" href="wikithon.html">See the writer view →</a></div>
 </div></div>
 
@@ -129,8 +129,8 @@ const D=await R.load(), esc=R.esc, E=D.entries, byId=Object.fromEntries(E.map(e=
 const W=D.wikithons, geo=await (await fetch('geo/prov.json')).json();
 const short={'Ngirangin Lanjaran':'Bali · Smoking','NEET (Not in Education, Employment, or Training)':'Kalsel · NEET'};
 const S=D.stats, off=S.entries-S.on_topic;
-document.getElementById('facts').textContent=`${S.entries.toLocaleString()} entries · ${W.length} Wikithons · ${S.languages.join(' + ')}`;
-document.getElementById('mq').textContent=`BASAibu ✦ Wikithon ✦ ${S.entries.toLocaleString()} suara ✦ Bali ✦ Kalimantan Selatan ✦ Basa Bali ✦ Bahasa Banjar ✦ dari anak muda, untuk pemerintah ✦ `.repeat(6);
+document.getElementById('facts').textContent=`${S.entries.toLocaleString()} entries · ${W.length} Wikithons · ${D.regions.filter(r=>r.entries).length} provinces`;
+document.getElementById('mq').textContent=`BASAibu ✦ Wikithon ✦ ${S.entries.toLocaleString()} suara ✦ Bali ✦ Kalimantan Selatan ✦ Nusa Tenggara Barat ✦ Sulawesi Selatan ✦ Basa Bali ✦ Bahasa Banjar ✦ Basa Sasak ✦ Basa Mangkasara ✦ dari anak muda, untuk pemerintah ✦ `.repeat(6);
 
 // floating quote cards in the hero
 const best=W.map(w=>E.filter(e=>e.wikithon===w.wikithon&&e.on&&e.score&&e.sum_en.length<150).sort((a,b)=>b.score.total-a.score.total));
@@ -142,8 +142,8 @@ const svg=d3.select('#map'), Wd=1100, Hd=560;
 function draw(){
   const C=R.colors(wk), reg=D.regions.find(r=>r.name===wk.region), feat=geo.features.find(f=>f.properties.name===reg.prov);
   const P=wk.priorities.filter(p=>p.entry_ids.length&&!(R.isOther(p.name_en)&&p.entry_ids.length<10));
-  document.getElementById('wk').innerHTML=W.map((w,i)=>`<button class="${w===wk?'on':''}" data-w="${i}">${esc(short[w.wikithon]||w.wikithon)}</button>`).join('');
-  document.getElementById('showing').textContent=`Showing ${wk.n} ideas from ${wk.filed} entries in ${reg.lang}, in ${P.filter(p=>!R.isOther(p.name_en)).length} shared priorities`;
+  R.picker(document.getElementById('wk'),W,wk,w=>{wk=w;draw()});
+  document.getElementById('showing').textContent=`Showing ${wk.n} ideas from ${wk.filed} entries, written in ${reg.lang}, in ${P.filter(p=>!R.isOther(p.name_en)).length} shared priorities`;
   const ql=wk.question_local||{};
   document.getElementById('question').textContent=`“${ql['Wikithon question id']||wk.question_en}”`;
   // fit to a padded box around the province so its neighbours show

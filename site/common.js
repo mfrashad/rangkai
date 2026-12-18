@@ -8,11 +8,29 @@ window.R = {
   isOther: n => !n || n.toLowerCase().startsWith('other'),
   // an emoji for a priority, picked from its name
   icon(n) {
-    const m = [[/smoke-free|area|zone/i,'🚭'],[/campaign|creative|art/i,'🎨'],[/school|peer|curricul/i,'🏫'],[/access|sale|restrict/i,'🛒'],
+    if (/^other/i.test(n || '')) return '💬';
+    const m = [[/mobile librar|cart/i,'🚚'],[/donat/i,'🎁'],[/digital literacy|offline|digital public|digital service/i,'💻'],[/habit|routine/i,'🗓️'],[/game|interactive/i,'🎲'],[/read|book|library|literacy/i,'📚'],[/teach|mentor|volunteer/i,'🧑‍🏫'],[/bully|violence/i,'🛑'],[/plastic|recycl|waste|clean|upcycl/i,'♻️'],
+      [/festival|music|entertain/i,'🎉'],[/camp|adventure|eco/i,'🏕️'],[/scholar|financial aid/i,'🎓'],[/listen|emotional|empath/i,'👂'],[/election|electoral|leader/i,'🗳️'],
+      [/law|polic|regulat/i,'⚖️'],[/network|soft skill|collaborat/i,'🤝'],[/folklore|culture|cultural/i,'🛕'],[/touris|wisata|visitor/i,'🏝️'],[/marri|nikah|merariq/i,'💍'],[/scholar|tuition|fee|cost of school/i,'🎓'],[/teacher|guru/i,'🧑‍🏫'],
+      [/bully/i,'🛑'],[/disab|inclus/i,'♿'],[/waste|trash|environment|green|plastic|climate/i,'♻️'],[/internet|digital literacy|tech|online/i,'💻'],
+      [/corrupt|transparen|govern|budget/i,'⚖️'],[/transport|road|infra/i,'🚌'],[/parent|family/i,'👪'],[/culture|language|heritage|tradition/i,'🛕'],[/smoke-free|area|zone/i,'🚭'],[/campaign|creative|art/i,'🎨'],[/school|peer|curricul/i,'🏫'],[/access|sale|restrict/i,'🛒'],
       [/app|reward|incentive|digital/i,'📱'],[/cessation|habit|personal|initiative/i,'💪'],[/village|tradition|adat|custom/i,'🛕'],
       [/tax|tobacco control|price/i,'💰'],[/training|skill/i,'🛠️'],[/job|intern|employ/i,'💼'],[/hub|community/i,'🤝'],
       [/mental|health/i,'🧠'],[/business|umkm|small/i,'🏪']];
     return (m.find(([r]) => r.test(n || '')) || [0,'💬'])[1];
+  },
+  short(w) { const R0 = {'Bali':'Bali','South Kalimantan':'Kalsel','West Nusa Tenggara':'NTB','South Sulawesi':'Sulsel'};
+    const T = {'Ngirangin Lanjaran':'Smoking','NEET (Not in Education, Employment, or Training)':'NEET','Wikithon Pendidikan':'Education','Pariwisata Berkelanjutan':'Tourism',
+      'Stop Perkawinan Anak':'Child marriage','Wikithon Partisipasi Publik 2026 : Suarata Masa depanta':'Public voice 2026','KEBEKERJAAN':'Jobs','PENDIDIKAN':'Back to school',
+      'Kesehatan':'Mental health','Pemuda Bersuara Berdaya':'Election priorities'};
+    return { region: R0[w.region] || w.region, topic: T[w.wikithon] || w.wikithon }; },
+  // region switch + topic pills; calls onPick(wikithon)
+  picker(el, W, cur, onPick) {
+    const regs = [...new Set(W.map(w => w.region))];
+    el.innerHTML = `<div class="seg">${regs.map(r => `<button class="${r===cur.region?'on':''}" data-preg="${R.esc(r)}">${R.esc(R.short({region:r,wikithon:''}).region)}</button>`).join('')}</div>
+      <div class="topics">${W.filter(w => w.region===cur.region).map(w => `<span class="tag ${w===cur?'':'ghost'}" style="--c:var(--ink)" data-pwk="${W.indexOf(w)}">${R.esc(R.short(w).topic)} · ${w.filed}</span>`).join('')}</div>`;
+    el.onclick = ev => { const t = ev.target.closest('[data-preg],[data-pwk]'); if (!t) return; ev.stopPropagation();
+      if (t.dataset.preg) { const ws = W.filter(w => w.region===t.dataset.preg).sort((a,b)=>b.filed-a.filed); onPick(ws[0]); } else onPick(W[+t.dataset.pwk]); };
   },
   colors(w) { const c = {}; w.priorities.forEach((p,i) => c[p.name_en] = R.isOther(p.name_en) ? '#9b968c' : R.PAL[i % R.PAL.length]); return c; },
   nav(active) {

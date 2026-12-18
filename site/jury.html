@@ -37,7 +37,7 @@
   <div class="head">
     <div><div class="eyebrow">Concept · for BASAibu's juries</div><h2 style="margin-top:6px">The jury desk</h2>
       <p class="sub">Real entries. AI does the first read, the jury decides. Your choices stay in this browser.</p></div>
-    <div class="seg" id="wk"></div>
+    <div class="picker" id="wk"></div>
   </div>
   <div class="tabs" id="tabs"></div>
   <div class="tools"><input id="q" type="search" placeholder="Search in any language: rokok, pelatihan, banjar…"><button class="btn sm white" id="export">Export shortlist</button></div>
@@ -67,7 +67,7 @@ function list(){const f=TABS.find(t=>t[0]===tab)[2], ql=q.toLowerCase();
 function why(e){return !e.on?`<span class="mini r">off-topic</span>`:e.dup_of?`<span class="mini r">near-copy</span>`:e.tx?`<span class="mini y">check translation</span>`:''}
 function render(){
   const P=pool(), c=C();
-  document.getElementById('wk').innerHTML=W.map((w,i)=>`<button class="${w===wk?'on':''}" data-w="${i}">${esc(short[w.wikithon]||w.wikithon)}</button>`).join('');
+  R.picker(document.getElementById('wk'),W,wk,w=>{wk=w;pri=null;limit=40;render()});
   document.getElementById('tabs').innerHTML=TABS.map(([k,t,f])=>`<span class="tag ${k===tab?'on':''}" data-tab="${k}">${t} <i>${P.filter(f).length}</i></span>`).join('');
   document.getElementById('pris').innerHTML=wk.priorities.filter(p=>p.entry_ids.length).map(p=>`<span class="tag ${pri&&pri!==p.name_en?'off':''}" style="--c:${c[p.name_en]}" data-pri="${esc(p.name_en)}">${R.icon(p.name_en)} ${esc(p.name_en)}</span>`).join('');
   const L=list();

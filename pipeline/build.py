@@ -43,8 +43,8 @@ for w in W:
             if kk.startswith(f"{w['region']}|{w['wikithon']}/Instructions/en") and vv.get(k): w.setdefault('rules',{})[k]=vv[k][:1500]
 REGIONS=[{'name':'Bali','prov':'BALI','wiki':'BASAibu Wiki Bali','lang':'Balinese'},
  {'name':'South Kalimantan','prov':'KALIMANTAN SELATAN','wiki':'BASAibu Wiki Kalimantan','lang':'Banjarese'},
- {'name':'South Sulawesi','prov':'SULAWESI SELATAN','wiki':'BASAibu Wiki Sulsel','lang':'Makassarese, Buginese'},
- {'name':'West Nusa Tenggara','prov':'NUSATENGGARA BARAT','wiki':'BASAibu Wiki NTB','lang':'Sasak'},
+ {'name':'South Sulawesi','prov':'SULAWESI SELATAN','wiki':'BASAibu Wiki Sulsel','lang':'Makassarese'},
+ {'name':'West Nusa Tenggara','prov':'NUSATENGGARA BARAT','wiki':'BASAibu Wiki NTB','lang':'Indonesian and Sasak'},
  {'name':'Java','prov':'JAWA TIMUR','wiki':'BASAibu Wiki Jawa (coming soon)','lang':'Javanese'}]
 for r in REGIONS:
     es=[e for e in ents if e['region']==r['name']]
