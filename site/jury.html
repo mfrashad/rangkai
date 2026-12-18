@@ -7,35 +7,46 @@
 <style>
 body{background:#f2ede4}
 .app{display:grid;grid-template-columns:240px minmax(0,1fr) 430px;height:calc(100vh - 57px)}
-aside.f{border-right:1px solid var(--line);padding:16px;overflow:auto;background:var(--card)}
+aside.f{border-right:1px solid var(--line);padding:16px;overflow-y:auto;overflow-x:hidden;background:var(--card)}
+aside.f .pick .seg{display:flex;width:100%}aside.f .pick .seg button{flex:1;padding:5px 0}aside.f .pick .tp{padding:3px 9px;font-size:12px}
 aside.f h4{font:600 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
 .q,.pr{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 8px;border-radius:8px;cursor:pointer}
 .q:hover,.pr:hover{background:var(--chip)}
 .q.on,.pr.on{background:var(--ink);color:#fff}
 .q .n,.pr .n{margin-left:auto;font-size:12px;opacity:.7}
 .q img,.pr img{width:20px;height:20px}
-.pr span.t{line-height:1.25}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pg div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 5px;border-radius:12px;cursor:pointer;border:1px solid transparent;font-size:11px;color:var(--mute)}
+.pg div:hover{background:var(--chip)}.pg div.on{border-color:var(--ink);background:#fff;color:var(--ink)}
+.pg img{width:30px;height:30px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;cursor:pointer}
 aside.f input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:999px;font:13px Inter;background:#fff}
 main.list{overflow:auto;padding:16px 18px}
 .tb{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .tb .grow{flex:1}
 .row>div{min-width:0}
 aside.f .pick .seg button{padding:5px 8px}
-.row{display:grid;grid-template-columns:34px 1fr 50px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:6px;cursor:pointer}
 .row:hover{border-color:#cfc5b5}
 .row.sel{outline:2px solid var(--acc)}
 .row.aside{opacity:.5}
-.row img{width:30px;height:30px}
-.row h5{margin:0;font:600 14px/1.3 Inter}
+.row img{width:26px;height:26px}
+.row h5{margin:0;font:500 14px/1.3 Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .s{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .sc{font:700 20px Fraunces,serif;text-align:right}
+.row .sc{font:700 13px Inter;min-width:38px;text-align:center;border-radius:999px;padding:3px 8px;background:var(--chip)}
+.row .sc.hi{background:var(--good);color:#1f5a4e}
 .row .mk{font-size:11px;color:var(--acc2);font-weight:600}
 aside.d{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:20px}
 aside.d h2{font-size:22px;margin:8px 0}
 .tabs2{display:flex;gap:6px;margin:12px 0 8px}
-.orig{font:italic 15px/1.55 Fraunces,serif;background:#faf6ef;border-radius:10px;padding:12px 14px;white-space:pre-wrap;max-height:240px;overflow:auto}
+.orig{font:italic 15px/1.55 Fraunces,serif;background:#faf6ef;border-radius:10px;padding:12px 14px;white-space:pre-wrap;max-height:260px;overflow:auto}
+details{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}details summary{cursor:pointer;font-size:14px;font-weight:500}
+.lead{font-size:16px;line-height:1.5;margin:6px 0 16px;color:#3b3731}
+.scb{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#faf6ef;border-radius:14px;padding:14px}
+.ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:700 26px Fraunces,serif;background:conic-gradient(var(--acc) calc(var(--v)*1%),#e9e1d4 0)}
+.ring span{width:60px;height:60px;border-radius:50%;background:#faf6ef;display:grid;place-items:center}
 .flag{background:#fbe7e1;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}
-.rub{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.rub{display:grid;grid-template-columns:92px 1fr 16px;gap:8px;align-items:center;font-size:12px;margin:3px 0;color:var(--mute)}
 .rub input{width:100%;accent-color:var(--acc)}
 .total{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .total b{font:700 28px Fraunces,serif}
@@ -52,10 +63,10 @@ aside.d h2{font-size:22px;margin:8px 0}
   <div id="pick" style="flex-direction:column;align-items:flex-start"></div>
   <h4>Search</h4><input type="search" id="q" placeholder="Any language">
   <h4>Queue</h4><div id="queues"></div>
-  <h4>Priority</h4><div id="pri"></div>
+  <h4>Priority</h4><div id="pri" class="pg"></div>
 </aside>
 <main class="list">
-  <div class="tb"><b id="count"></b><span class="grow"></span><button class="btn" id="export">Export shortlist</button></div>
+  <div class="tb"><b id="count"></b><span id="fpri"></span><span class="grow"></span><button class="btn" id="export">Export shortlist</button></div>
   <div id="rows"></div>
 </main>
 <aside class="d" id="detail"></aside>
@@ -79,13 +90,14 @@ function list(){const q=F.q.toLowerCase(), qf=Q.find(x=>x[0]===F.queue)[3];
 function render(){
   const P=pool();
   document.getElementById('queues').innerHTML=Q.map(([k,i,t,f])=>`<div class="q ${F.queue===k?'on':''}" data-q="${k}">${R.img(i,'')}<span>${t}</span><span class="n">${P.filter(f).length}</span></div>`).join('');
-  document.getElementById('pri').innerHTML=wk.priorities.filter(p=>p.entry_ids.length).map(p=>`<div class="pr ${F.pri===p.name_en?'on':''}" data-p="${esc(p.name_en)}">${R.pic(p.name_en,'')}<span class="t">${esc(p.name_en)}</span><span class="n">${p.entry_ids.length}</span></div>`).join('');
+  document.getElementById('pri').innerHTML=wk.priorities.filter(p=>p.entry_ids.length).map(p=>`<div class="pr ${F.pri===p.name_en?'on':''}" data-p="${esc(p.name_en)}" title="${esc(p.name_en)}">${R.pic(p.name_en,'')}<span>${p.entry_ids.length}</span></div>`).join('');
+  document.getElementById('fpri').innerHTML=F.pri?`<span class="fchip" data-clr="1">${R.pic(F.pri)} ${esc(F.pri)} ✕</span>`:'';
   const L=list();
   document.getElementById('count').textContent=`${L.length} entries`;
   document.getElementById('rows').innerHTML=L.slice(0,200).map(e=>{const d=dec(e);
     return `<div class="row ${sel===e.id?'sel':''} ${d==='aside'?'aside':''}" data-id="${e.id}">${e.on?R.pic(e.priority,''):R.img('🚩','')}
-     <div><h5>${esc(e.title)}</h5><div class="s">${d==='short'?'<span class="mk">✓ Shortlisted · </span>':''}${esc(e.on?e.sum_en:'Off-topic: '+(e.off_topic||''))}</div></div>
-     <div class="sc">${e.score?e.score.total:'–'}</div></div>`}).join('')+(L.length>200?`<p class="note">First 200 shown. Search or pick a priority to narrow it.</p>`:'');
+     <div><h5>${d==='short'?'<span class="mk">✓ </span>':''}${esc(e.title)}</h5></div>
+     <div class="sc ${e.score&&e.score.total>=80?'hi':''}">${e.score?e.score.total:'–'}</div></div>`}).join('')+(L.length>200?`<p class="note">First 200 shown. Search or pick a priority to narrow it.</p>`:'');
   if(!sel||!byId[sel]) sel=L[0]?.id;
   if(sel) detail(byId[sel]); else document.getElementById('detail').innerHTML='<p class="note">Nothing here yet.</p>';
   document.querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',r.dataset.id===sel));
@@ -94,20 +106,18 @@ function detail(e){
   const s=saved[e.id]||{}, sc=e.score||{originality:0,creativity:0,applicability:0};
   const j=s.jury||{originality:sc.originality,creativity:sc.creativity,applicability:sc.applicability};
   const tot=Math.round(20*(.25*j.originality+.25*j.creativity+.5*j.applicability)), dupOf=e.dup_of?byId[e.dup_of]:null, d=dec(e);
-  document.getElementById('detail').innerHTML=`<div class="note">${esc(e.lang||'')} · ${esc(e.date||'')}</div>
-   ${e.on?`<span class="chip">${R.pic(e.priority)} ${esc(e.priority)}</span>`:''}
+  document.getElementById('detail').innerHTML=`${e.on?`<span class="chip">${R.pic(e.priority)} ${esc(e.priority)}</span>`:''}
    <h2>${esc(e.title)}</h2>
-   ${!e.on?`<div class="flag">${R.img('🚩')} AI: doesn't answer the question (<b>${esc(e.off_topic||'other topic')}</b>)</div>`:''}
+   ${!e.on?`<div class="flag">${R.img('🚩')} AI: off-topic (${esc(e.off_topic||'other topic')})</div>`:''}
    ${dupOf?`<div class="flag" style="background:var(--warn)">Near-copy of <a href="#" data-go="${dupOf.id}">${esc(dupOf.title)}</a></div>`:''}
+   <p class="lead">${esc(e.sum_en)}</p>
+   <div class="scb"><div><div class="ring" style="--v:${tot}"><span>${tot}</span></div><div class="note" style="text-align:center;margin-top:4px">${e.score?`AI said ${e.score.total}`:'not scored'}</div></div><div>
+   ${[['originality','Originality'],['creativity','Creativity'],['applicability','Applicability ×2']].map(([k,t])=>`<div class="rub"><span>${t}</span><input type="range" min="0" max="5" value="${j[k]}" data-r="${k}"><b>${j[k]}</b></div>`).join('')}</div></div>
+   <div class="dec"><button class="btn short ${d==='short'?'on':''}" data-d="short">Shortlist</button><button class="btn aside ${d==='aside'?'on':''}" data-d="aside">Set aside</button>${saved[e.id]?.dec?'<button class="btn" data-d="undo" style="flex:0">Undo</button>':''}</div>
+   <details ${e.tx?'':''}><summary>Read the original (${esc(e.lang||'')})${e.tx?' · ⚠ check translation':''}</summary>
    <div class="tabs2"><button class="btn on" data-t="local">${esc(e.lang||'Original')}</button><button class="btn" data-t="idn">Indonesian</button><button class="btn" data-t="en">English</button></div>
    <div class="orig" id="txt">${esc(e.local||e.idn||e.en)}</div>
-   ${e.tx?`<p class="note">⚠ Translation may miss something. Worth a fluent reader.</p>`:''}
-   <p style="font-size:14px;margin:12px 0"><b>Summary:</b> ${esc(e.sum_en)}</p>
-   <h4 class="kicker" style="margin:16px 0 4px">BASAibu rubric</h4>
-   ${[['originality','Originality'],['creativity','Creativity'],['applicability','Applicability ×2']].map(([k,t])=>`<div class="rub"><span>${t}</span><input type="range" min="0" max="5" value="${j[k]}" data-r="${k}"><b>${j[k]}</b></div>`).join('')}
-   <div class="total"><span class="note">${e.score?`AI suggested ${e.score.total}`:'No AI score'}</span><b>${tot}</b></div>
-   <div class="dec"><button class="btn short ${d==='short'?'on':''}" data-d="short">Shortlist</button><button class="btn aside ${d==='aside'?'on':''}" data-d="aside">Set aside</button>${saved[e.id]?.dec?'<button class="btn" data-d="undo" style="flex:0">Undo</button>':''}</div>
-   <p class="note"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open on the wiki ↗</a> · <a href="index.html">See it on the graph</a></p>`;
+   <p class="note"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open on the wiki ↗</a></p></details>`;
   document.getElementById('detail').classList.add('on');
 }
 document.addEventListener('input',ev=>{const t=ev.target;
@@ -117,6 +127,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
   const row=t.closest('.row'); if(row){sel=row.dataset.id;render();return}
   const q=t.closest('[data-q]'); if(q){F.queue=q.dataset.q;sel=null;render();return}
   const p=t.closest('.pr'); if(p){F.pri=F.pri===p.dataset.p?null:p.dataset.p;sel=null;render();return}
+  if(t.closest('[data-clr]')){F.pri=null;render();return}
   if(t.dataset.go){ev.preventDefault();sel=t.dataset.go;F.queue='all';render();return}
   if(t.dataset.t){const e=byId[sel];document.getElementById('txt').textContent=e[t.dataset.t]||'(no text)';t.parentNode.querySelectorAll('.btn').forEach(b=>b.classList.toggle('on',b===t));return}
   if(t.dataset.d){const L0=list(), i=L0.findIndex(e=>e.id===sel), s=saved[sel]=saved[sel]||{}; if(t.dataset.d==='undo') delete s.dec; else s.dec=t.dataset.d; st();
