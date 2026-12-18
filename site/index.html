@@ -1,155 +1,126 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rangkai · shared priorities from youth Wikithons in Indonesia's local languages</title>
-<meta name="description" content="An open-source prototype that reads youth Wikithon entries written in Banjarese, Buginese, Makassarese and other local languages, and shows the shared priorities across them.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · what young Indonesians ask for, in their own languages</title>
+<meta name="description" content="Open-source prototype that reads youth Wikithon entries written in Balinese, Banjarese and other local languages, and shows the shared priorities across them.">
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="common.js"></script>
 <style>
-:root{--bg:#f7f3ec;--card:#fffdf9;--ink:#1d1b18;--mute:#6b645a;--line:#e5ddd0;--acc:#b4532a;--acc2:#2f6f62;--chip:#efe7da}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
-a{color:var(--acc2)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{padding:48px 0 24px}
-.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:600}
-h1{font:700 40px/1.1 Fraunces,Georgia,serif;margin:10px 0 12px;max-width:820px}
-h2{font:700 26px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
-h3{font:600 17px/1.3 Inter;margin:0}
-.lede{font-size:17px;color:#3b3731;max-width:760px}
-.note{font-size:13px;color:var(--mute);max-width:760px}
-.lang{float:right;display:flex;gap:4px;margin-top:4px}
-.lang button,.tabs button{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;cursor:pointer;font:500 13px Inter;color:var(--ink)}
-.lang button.on,.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.stat b{display:block;font:700 28px Fraunces,serif}
-.stat span{font-size:13px;color:var(--mute)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
-.tabs button small{opacity:.65;margin-left:4px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:28px}
-.q{color:var(--mute);font-style:italic;margin:2px 0 12px}
-.overview{font-size:16px;margin:0 0 18px;max-width:820px}
-.prio{border-top:1px solid var(--line);padding:14px 0;cursor:pointer}
-.prio:first-of-type{border-top:0}
-.prow{display:grid;grid-template-columns:minmax(220px,1.2fr) 2fr auto;gap:16px;align-items:center}
-.bar{height:12px;background:var(--chip);border-radius:6px;overflow:hidden;display:flex}
-.bar i{display:block;height:100%}
-.nums{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
-.pdesc{font-size:14px;color:#3b3731;margin:6px 0 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12px}
-.chip.ask{background:#f3e3d8}
-.chip.warn{background:#fde9c8}
-.entries{display:none;margin-top:12px;display:none;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.prio.open .entries{display:grid}
-.entry{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:auto;font-size:14px}
-.entry h4{margin:0 0 6px;font:600 14px Inter}
-.entry .orig{font-style:italic;color:#3b3731;max-height:6.2em;overflow:hidden}
-.entry .meta{font-size:12px;color:var(--mute);margin-top:8px}
-.entry details{margin-top:6px;font-size:13px}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin:0 0 10px}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
-section.how ol{padding-left:20px}
-footer{padding:30px 0 60px;color:var(--mute);font-size:13px}
-@media(max-width:720px){h1{font-size:30px}.stats{grid-template-columns:repeat(2,1fr)}.prow{grid-template-columns:1fr}.nums{text-align:left}.grid2{grid-template-columns:1fr}}
-</style>
-</head>
+.hero{padding:40px 0 10px}
+#map path.p{fill:#e9e1d3;stroke:#f7f3ec;stroke-width:.6}
+#map path.p.live{fill:var(--acc);cursor:pointer}
+#map path.p.soon{fill:#d9b9a3}
+#map circle{fill:var(--acc2);fill-opacity:.85;stroke:#fff;stroke-width:1.5}
+.region{border-top:1px solid var(--line);padding:12px 0}
+.region:first-child{border-top:0}
+.region h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.find{border-left:4px solid var(--acc)}
+.find b.big{font:700 30px Fraunces,serif;display:block}
+.bars .row{display:grid;grid-template-columns:230px 1fr 50px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
+.bars .bar{height:14px;border-radius:4px;background:var(--acc2)}
+.heat td{width:44px;height:30px;text-align:center;font-size:12px;border:2px solid var(--card);border-radius:6px}
+.heat th{font-weight:500;font-size:12px;color:var(--mute);text-align:left;padding-right:6px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+</style></head>
 <body>
+<script>R.nav('index.html')</script>
 <div class="wrap">
-<header>
-  <div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div>
-  <div class="kicker">Open-source prototype · Rangkai</div>
-  <h1 data-t="h1">What are young people across Indonesia's local-language wikis asking for?</h1>
-  <p class="lede" data-t="lede">Young Indonesians write policy ideas for BASAibu Wikithons in Banjarese, Buginese, Makassarese and other local languages. There are too many entries, in too many languages, for writers, staff and juries to read them all. Rangkai reads each entry in its original language, tags what it asks for and who should act, then groups entries into shared priorities, ranked by how many young people raised them.</p>
-  <p class="note" data-t="note">Independent prototype by Rashad, not made by or with BASAibu. Built on entries read from the wikis' public pages on 18 December 2026 (the newest entries from each wiki). AI tags can be wrong: every priority links to the original entries.</p>
-  <div class="stats" id="stats"></div>
+<header class="hero">
+  <div class="kicker">Open-source prototype for BASAibu Wikithons</div>
+  <h1>What are young Indonesians asking for, in their own languages?</h1>
+  <p class="lede">Young people across Indonesia write policy ideas for BASAibu Wikithons in Balinese, Banjarese, Buginese, Makassarese and Sasak. One Wikithon can get 700+ entries. Rangkai reads every entry in its original language, sets aside the ones that don't answer the question, groups the rest into shared priorities, and gives juries a console to review them.</p>
+  <div class="cta"><a class="btn dark" href="review.html">Open the jury console →</a><a class="btn" href="themes.html">Explore the theme map</a><a class="btn" href="wikithon.html">See the writer's view</a></div>
 </header>
 
-<div class="tabs" id="tabs"></div>
-<div id="wk"></div>
+<section class="grid g4" id="stats"></section>
 
-<div class="grid2">
-  <div class="panel"><h2 data-t="who">Who young people want to act</h2><p class="note" data-t="whonote">Across all entries, by the kind of idea.</p><div id="actors"></div></div>
-  <div class="panel"><h2 data-t="tx">Translation check</h2><p class="note" data-t="txnote">Entries where the AI thinks the Indonesian or English translation misses something in the original, or where the "local language" field holds Indonesian. These are where a human reviewer who speaks the language should look first.</p><div id="tx"></div></div>
-</div>
-
-<section class="panel how">
-  <h2 data-t="howh">How it works, and what a fellowship would change</h2>
-  <ol>
-    <li><b>Read:</b> each entry is read in its original language, with the community translations as help.</li>
-    <li><b>Tag:</b> a model writes a one-line summary in English and Indonesian, the concrete asks, who should act, and how specific the idea is.</li>
-    <li><b>Group:</b> entries in one Wikithon are grouped into shared priorities. Each priority is ranked by how many young people raised it (once votes are included, 60% entries and 40% community votes), and shows which languages and age groups it came from.</li>
-    <li><b>Show, never hide:</b> every number links back to the original entries, so juries and writers can check the AI instead of trusting it.</li>
-  </ol>
-  <p><b>Prototype limits:</b> it uses a hosted model (Gemini) on archived pages. The pipeline already talks to any OpenAI-compatible server, so the same code can run on a small open model (Gemma, Qwen, SEA-LION) on BASAibu's own server. The real version would be a MediaWiki extension, tested and named with the young writers and juries themselves, with a small open model fine-tuned on entries the community has checked.</p>
-  <p><a href="https://github.com/mfrashad/rangkai">Code on GitHub</a> · data: <a href="data.json">data.json</a></p>
+<section class="grid g2">
+  <div class="panel"><h2>Where the entries come from</h2><p class="note">BASAibu runs a community wiki in each region. Dark = entries analysed here, light = wiki live but not analysed yet. Click a region to review its entries.</p><svg id="map" width="100%" viewBox="0 0 900 380"></svg></div>
+  <div class="panel"><h2>Regions</h2><div id="regions"></div></div>
 </section>
-<footer>Rangkai means "to string together". Entries © their writers on BASAibu wikis, linked to the original pages. Built in a day as a starting point for a conversation, not a finished tool.</footer>
-</div>
 
+<section>
+  <h2>What we found</h2>
+  <p class="note">From recent entries in two Wikithons. These are the patterns a jury can't see when reading entries one by one.</p>
+  <div class="grid g3" id="findings" style="margin-top:14px"></div>
+</section>
+
+<section class="grid g2">
+  <div class="panel"><h2>Shared priorities</h2><p class="note">On-topic entries only, grouped by what young people asked for. <a href="themes.html">Open the theme map →</a></p><div id="prio"></div></div>
+  <div class="panel"><h2>Who they want to act</h2><p class="note">On-topic entries, by who should act and what kind of idea it is.</p><div id="heat"></div></div>
+</section>
+
+<section class="grid g2">
+  <div class="panel"><h2>When entries arrive</h2><p class="note">Entries per week, by Wikithon.</p><svg id="time" width="100%" viewBox="0 0 520 220"></svg></div>
+  <div class="panel"><h2>Suggested scores</h2><p class="note">AI suggestions on BASAibu's own rubric: originality 25%, creativity 25%, applicability 50%. Juries decide; this only helps them decide where to start reading.</p><svg id="hist" width="100%" viewBox="0 0 520 220"></svg></div>
+</section>
+
+<section class="panel">
+  <h2>How it works</h2>
+  <div class="grid g4" style="margin-top:10px">
+    <div><h3>1. Read</h3><p class="note">Each entry is read in its original language, with the community's Indonesian and English translations as help.</p></div>
+    <div><h3>2. Check</h3><p class="note">Does it answer this Wikithon's question? Is it a near-copy of another entry? Does the translation miss something?</p></div>
+    <div><h3>3. Group</h3><p class="note">On-topic entries become shared priorities, each with its top asks, who should act, and links to every entry.</p></div>
+    <div><h3>4. Review</h3><p class="note">Juries filter, read, score and set aside in one console. Every AI suggestion can be overruled.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">The prototype uses a hosted model (Gemini). The pipeline already talks to any OpenAI-compatible server, so it can run on a small open model (Gemma, Qwen, SEA-LION) on BASAibu's own server. The goal is a MediaWiki extension, designed with BASAibu's writers and juries. <a href="v1.html">First version of this page</a>.</p>
+</section>
+</div>
 <script>
-const T={
- id:{h1:"Apa yang diminta anak muda di wiki-wiki bahasa daerah Indonesia?",
-  lede:"Anak muda Indonesia menulis ide kebijakan untuk Wikithon BASAibu dalam bahasa Banjar, Bugis, Makassar dan bahasa daerah lainnya. Entri terlalu banyak, dalam terlalu banyak bahasa, untuk dibaca semua oleh penulis, staf dan juri. Rangkai membaca setiap entri dalam bahasa aslinya, menandai apa yang diminta dan siapa yang harus bertindak, lalu mengelompokkan entri menjadi prioritas bersama, diurutkan menurut berapa banyak anak muda yang mengangkatnya.",
-  note:"Prototipe independen oleh Rashad, bukan dibuat oleh atau bersama BASAibu. Dibangun dari entri yang dibaca dari halaman publik wiki pada 18 Desember 2026 (entri terbaru dari setiap wiki). Tag AI bisa salah: setiap prioritas terhubung ke entri aslinya.",
-  who:"Siapa yang diminta bertindak",whonote:"Dari semua entri, menurut jenis ide.",tx:"Cek terjemahan",
-  txnote:"Entri yang menurut AI terjemahan Indonesia atau Inggrisnya melewatkan sesuatu dari teks asli, atau kolom \"bahasa daerah\"-nya berisi bahasa Indonesia. Di sinilah peninjau yang menguasai bahasanya sebaiknya melihat lebih dulu.",
-  howh:"Cara kerja, dan apa yang akan berubah lewat fellowship"},
- en:{}
-};
-document.querySelectorAll('[data-t]').forEach(el=>T.en[el.dataset.t]=el.innerHTML);
-let L='en',D,cur=0;
-const COL=['#b4532a','#2f6f62','#c99a2e','#5b6fb0','#8a4f8f','#6b8e3a','#9b9b9b'];
-const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let langColor={};
-function render(){
-  document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=(T[L][el.dataset.t]||T.en[el.dataset.t]));
-  const s=D.stats, langs=Object.keys(s.languages);
-  langs.forEach((l,i)=>langColor[l]=COL[i%COL.length]);
-  document.getElementById('stats').innerHTML=[
-   [s.entries,L=='id'?'entri dibaca':'entries read'],[s.wikithons,L=='id'?'Wikithon':'Wikithons'],
-   [langs.filter(l=>l!='Indonesian only').length,L=='id'?'bahasa daerah':'local languages'],[s.off_topic_pct+'%',L=='id'?'entri tidak menjawab pertanyaan Wikithon-nya':'of entries don\'t answer their Wikithon\'s question']]
-   .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
-  document.getElementById('tabs').innerHTML=D.wikithons.map((w,i)=>`<button class="${i==cur?'on':''}" data-i="${i}">${esc(w.wikithon)}<small>${esc(w.region)} · ${w.filed||w.n}</small></button>`).join('');
-  const w=D.wikithons[cur], max=Math.max(...w.priorities.map(p=>p.score));
-  const wl=new Set(w.priorities.flatMap(p=>Object.keys(p.languages)));const legend=Object.keys(langColor).filter(l=>wl.has(l)).map(l=>`<span style="--c:${langColor[l]}">${esc(l)}</span>`).join('');
-  document.getElementById('wk').innerHTML=`<div class="panel"><h2>${esc(w.wikithon)}</h2><p class="q">${esc(w.region)} · ${esc(L=='id'&&w.question_local?.['Wikithon question id']?w.question_local['Wikithon question id']:w.question_en)}${w.question_local?Object.entries(w.question_local).filter(([k])=>/question (ban|bug|mak|bjn|sas)$/.test(k)).map(([k,v])=>`<br><span style="font-style:normal">${esc(v)}</span>`).join(''):''}</p>
-   <p class="overview">${esc(L=='id'?w.overview_id:w.overview_en)}</p><p class="note">${w.n} ${L=='id'?'entri yang menjawab pertanyaan, dikelompokkan menjadi':'entries that answer the question, grouped into'} ${w.priorities.length} ${L=='id'?'prioritas. Klik prioritas untuk melihat entri aslinya.':'priorities. Click a priority to read the original entries.'}</p><div class="legend">${legend}</div>
-   ${w.priorities.map((p,pi)=>{
-     const segs=Object.entries(p.languages).map(([l,n])=>`<i style="width:${100*n/p.n}%;background:${langColor[l]}"></i>`).join('');
-     return `<div class="prio" data-p="${pi}"><div class="prow"><h3>${esc(L=='id'?p.name_id:p.name_en)}</h3>
-      <div class="bar" style="width:${Math.max(8,100*p.score/max)}%">${segs}</div>
-      <div class="nums">${p.n} ${L=='id'?'entri':'entries'}${p.votes?` · ${p.votes} ${L=='id'?'suara':'votes'}`:''}</div></div>
-      <p class="pdesc">${esc(p.description_en)}${p.who_should_act?` <span class="note">→ ${esc(p.who_should_act)}</span>`:''}</p>
-      <div class="chips">${p.top_asks.map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}${Object.entries(p.ages).filter(([a])=>a!='?').map(([a,n])=>`<span class="chip">${L=='id'?'usia':'age'} ${esc(a)}: ${n}</span>`).join('')}</div>
-      <div class="entries">${p.entry_ids.map(id=>card(D.entries[id])).join('')}</div></div>`}).join('')}${(w.outliers||[]).length?`<div class="prio open" style="cursor:auto"><h3>${L=='id'?'Ide spesifik yang layak dibaca juri':'Specific ideas worth a jury\'s read'}</h3><p class="pdesc">${L=='id'?'Jarang muncul, tapi konkret. Mudah tenggelam di antara ratusan entri.':'Rare but concrete. Easy to miss among hundreds of entries.'}</p><div class="entries">${w.outliers.map(id=>card(D.entries[id])).join('')}</div></div>`:''}${w.off_topic?.n?`<div class="prio"><div class="prow"><h3>${L=='id'?'Tidak menjawab pertanyaan ini':'Doesn\'t answer this question'}</h3><div class="bar" style="width:${Math.max(8,100*w.off_topic.n/w.filed)}%"><i style="width:100%;background:#cfc6b8"></i></div><div class="nums">${w.off_topic.n} ${L=='id'?'dari':'of'} ${w.filed} ${L=='id'?'entri':'entries filed here'}</div></div><p class="pdesc">${L=='id'?'Entri yang diajukan ke Wikithon ini tetapi membahas hal lain (prompt lama, esai budaya, tes). Disaring sebelum mengelompokkan, supaya juri tidak perlu membacanya satu per satu.':'Filed under this Wikithon but about something else (older prompts, cultural essays, tests). Set aside before grouping, so juries don\'t have to read them one by one.'}</p><div class="chips">${w.off_topic.topics.map(([t,n])=>`<span class="chip">${esc(t)}: ${n}</span>`).join('')}</div><div class="entries">${w.off_topic.examples.map(id=>card(D.entries[id])).join('')}</div></div>`:''}</div>`;
-  const ac={};Object.values(D.entries).forEach(e=>{ac[e.actor]=ac[e.actor]||{};ac[e.actor][e.kind]=(ac[e.actor][e.kind]||0)+1});
-  const kinds=[...new Set(Object.values(D.entries).map(e=>e.kind))];
-  document.getElementById('actors').innerHTML=`<table><tr><th></th>${kinds.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>${Object.entries(ac).sort((a,b)=>sum(b[1])-sum(a[1])).map(([a,r])=>`<tr><td><b>${esc(a)}</b></td>${kinds.map(k=>`<td>${r[k]||''}</td>`).join('')}</tr>`).join('')}</table>`;
-  const tx=Object.values(D.entries).filter(e=>e.translation_issue).slice(0,8);
-  document.getElementById('tx').innerHTML=`<p><b>${D.stats.translation_flags}</b> ${L=='id'?'entri ditandai':'entries flagged'}</p>`+tx.map(card).join('');
-}
-const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-function card(e){ if(!e) return '';
-  return `<div class="entry"><h4>${esc(e.title)}</h4>
-   <div class="orig">${esc(e.text_local&&e.text_local!='-'?e.text_local:(e.text_id||e.text_en))}</div>
-   <p>${esc(L=='id'?e.summary_id:e.summary_en)}</p>
-   <div class="chips">${(e.asks||[]).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}${e.translation_issue?`<span class="chip warn">${L=='id'?'cek terjemahan':'check translation'}</span>`:''}</div>
-   <details><summary>${L=='id'?'Terjemahan komunitas':'Community translations'}</summary><p><b>ID:</b> ${esc(e.text_id)}</p><p><b>EN:</b> ${esc(e.text_en)}</p></details>
-   <div class="meta">${esc(e.local_language||'')}${e.original_language&&e.local_language&&e.original_language!=e.local_language?` (${L=='id'?'ditulis dalam':'written in'} ${esc(e.original_language)})`:''}${e.votes?` · ${e.votes} ${L=='id'?'suara':'votes'}`:''}${e.age?' · '+esc(e.age):''}${e.affiliation?' · '+esc(e.affiliation):''} · <a href="${esc(e.archived)}" target="_blank" rel="noopener">${L=='id'?'sumber':'source'}</a></div></div>`}
-document.addEventListener('click',ev=>{
-  const b=ev.target.closest('.tabs button'); if(b){cur=+b.dataset.i;render();return}
-  const l=ev.target.closest('.lang button'); if(l){L=l.dataset.l;document.querySelectorAll('.lang button').forEach(x=>x.classList.toggle('on',x==l));document.documentElement.lang=L;render();return}
-  if(ev.target.closest('.entry'))return;
-  const p=ev.target.closest('.prio'); if(p)p.classList.toggle('open');
-});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()});
+(async()=>{
+const D=await R.load(), E=D.entries, esc=R.esc;
+const off=E.filter(e=>!e.on).length, dup=E.filter(e=>e.dup_of).length;
+document.getElementById('stats').innerHTML=[[E.length.toLocaleString(),'recent entries read'],[D.stats.on_topic.toLocaleString(),'answer their Wikithon\'s question'],[Math.round(100*off/E.length)+'%','don\'t answer it at all'],[dup,'near-duplicate submissions']]
+ .map(([b,t])=>`<div class="panel stat"><b>${b}</b><span>${t}</span></div>`).join('');
+document.getElementById('regions').innerHTML=D.regions.map(r=>`<div class="region"><h3>${esc(r.name)}<small>${esc(r.wiki)} · ${esc(r.lang)}</small></h3>
+ ${r.entries?`<p class="note">${r.entries} entries · ${r.on_topic} on-topic · ${r.wikithons.map(esc).join(', ')}</p>${r.top.map(t=>`<span class="chip ask">${esc(t)}</span>`).join('')}`:`<p class="note">Not analysed yet. Same pipeline, one export away.</p>`}</div>`).join('');
+const geo=await (await fetch('geo/prov.json')).json();
+const proj=d3.geoIdentity().reflectY(true).fitSize([900,380],geo), path=d3.geoPath(proj);
+const byProv=Object.fromEntries(D.regions.map(r=>[r.prov,r]));
+const svg=d3.select('#map');
+svg.selectAll('path').data(geo.features).join('path').attr('d',path)
+ .attr('class',f=>'p '+(byProv[f.properties.name]?(byProv[f.properties.name].entries?'live':'soon'):''))
+ .on('mousemove',(ev,f)=>{const r=byProv[f.properties.name]; R.tip(ev,r?`<b>${esc(r.name)}</b><br>${esc(r.lang)}<br>${r.entries?r.entries+' entries analysed':'wiki live, not analysed yet'}`:esc(f.properties.name))})
+ .on('mouseleave',()=>R.tip()).on('click',(ev,f)=>{const r=byProv[f.properties.name]; if(r&&r.entries) location.href='review.html#region='+encodeURIComponent(r.name)});
+svg.selectAll('circle').data(D.regions.filter(r=>r.entries)).join('circle')
+ .attr('r',r=>4+Math.sqrt(r.entries)/3.2).attr('fill-opacity',.6).attr('transform',r=>{const f=geo.features.find(f=>f.properties.name===r.prov);return `translate(${path.centroid(f)})`})
+ .style('cursor','pointer').on('click',(ev,r)=>location.href='review.html#region='+encodeURIComponent(r.name))
+ .on('mousemove',(ev,r)=>R.tip(ev,`<b>${esc(r.name)}</b><br>${r.entries} entries`)).on('mouseleave',()=>R.tip());
+const W=D.wikithons, wk=n=>W.find(w=>w.wikithon.startsWith(n));
+const neet=wk('NEET'), smk=wk('Ngirangin'), top=w=>w.priorities.filter(p=>!R.isOther(p.name_en));
+const tx=E.filter(e=>e.tx).length;
+const act=d3.rollups(E.filter(e=>e.on),v=>v.length,e=>e.actor).sort((a,b)=>b[1]-a[1]);
+const vil=top(smk).find(p=>/village|tradition|custom/i.test(p.name_en));
+const F=[
+ [Math.round(100*off/E.length)+'%','of entries don\'t answer the question they were filed under',`Under NEET it's ${Math.round(100*neet.off_topic.n/neet.filed)}%: essays on hoaxes, forest fires and poems, likely answers to older prompts. Rangkai sets them aside before grouping, so juries don't have to read them one by one.`],
+ [dup,'near-duplicate submissions','Entries that share most of their text with another entry in the same Wikithon, sometimes the same piece posted twice. Flagged in the jury console.'],
+ [Math.round(100*top(neet)[0].n/neet.n)+'%',`of on-topic NEET ideas ask to "${top(neet)[0].name_en.toLowerCase()}"`,`In South Kalimantan, training is the main ask by far, ahead of "${top(neet)[1].name_en.toLowerCase()}" (${top(neet)[1].n}) and "${top(neet)[2].name_en.toLowerCase()}" (${top(neet)[2].n}).`],
+ [top(smk).length,`distinct asks from ${smk.n} Balinese ideas on smoking`,`From "${top(smk)[0].name_en.toLowerCase()}" (${top(smk)[0].n}) and "${top(smk)[1].name_en.toLowerCase()}" (${top(smk)[1].n})${vil?` to "${vil.name_en.toLowerCase()}" (${vil.n}), an answer that only makes sense in Bali`:''}.`],
+ [Math.round(100*act[0][1]/D.stats.on_topic)+'%',`of on-topic ideas point at ${act[0][0]}`,`But ${Math.round(100*E.filter(e=>e.on&&['individuals','community','schools','families'].includes(e.actor)).length/D.stats.on_topic)}% are about what young people, families, schools and communities can do themselves. Useful for officials: these need support, not a new regulation.`],
+ [tx,'entries where the translation may miss something',`Or where the "local language" field holds Indonesian. These go to a fluent reviewer first, instead of trusting the translation.`]];
+document.getElementById('findings').innerHTML=F.map(([b,t,d])=>`<div class="panel find"><b class="big">${b}</b><h3>${esc(t)}</h3><p class="note">${esc(d)}</p></div>`).join('');
+document.getElementById('prio').innerHTML=W.map(w=>{const ps=top(w),m=d3.max(ps,p=>p.n);
+ return `<h3 style="margin-top:14px">${esc(w.wikithon)} <span class="note">· ${esc(w.region)}</span></h3><div class="bars">${ps.map(p=>`<div class="row"><span>${esc(p.name_en)}</span><div class="bar" style="width:${100*p.n/m}%"></div><span class="note">${p.n}</span></div>`).join('')}</div>`}).join('');
+const kinds=['policy ask','community action','education/awareness','product/innovation','personal habit'];
+const actors=act.map(a=>a[0]).slice(0,7);
+const cnt=(a,k)=>E.filter(e=>e.on&&e.actor===a&&e.kind===k).length, mx=d3.max(actors.flatMap(a=>kinds.map(k=>cnt(a,k))));
+const col=d3.scaleSequential([0,mx],d3.interpolate('#f3ece0','#b4532a'));
+document.getElementById('heat').innerHTML=`<table class="heat"><tr><th></th>${kinds.map(k=>`<th style="writing-mode:vertical-rl;transform:rotate(180deg);height:120px">${k}</th>`).join('')}</tr>${actors.map(a=>`<tr><th>${esc(a)}</th>${kinds.map(k=>{const c=cnt(a,k);return `<td style="background:${col(c)};color:${c>mx*.55?'#fff':'#1d1b18'}">${c||''}</td>`}).join('')}</tr>`).join('')}</table>`;
+{const parse=d3.utcParse('%Y-%m-%d'), es=E.filter(e=>e.date).map(e=>({...e,d:d3.utcWeek.floor(parse(e.date))}));
+ const roll=d3.rollups(es,v=>v.length,e=>e.wikithon,e=>+e.d);const s=d3.select('#time'),m={l:34,r:10,t:10,b:28};
+ const x=d3.scaleUtc(d3.extent(es,e=>e.d),[m.l,520-m.r]),y=d3.scaleLinear([0,d3.max(roll.flatMap(r=>r[1].map(v=>v[1])))],[220-m.b,m.t]).nice();
+ s.append('g').attr('transform',`translate(0,${220-m.b})`).call(d3.axisBottom(x).ticks(6)).attr('font-size',10);
+ s.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4)).attr('font-size',10);
+ roll.forEach(([w,v],i)=>{v.sort((a,b)=>a[0]-b[0]);s.append('path').attr('d',d3.line(d=>x(d[0]),d=>y(d[1])).curve(d3.curveMonotoneX)(v)).attr('fill','none').attr('stroke',R.PAL[i]).attr('stroke-width',2.2);
+  s.append('text').attr('x',m.l+8).attr('y',m.t+12+i*15).attr('font-size',11).attr('fill',R.PAL[i]).text(w.slice(0,40))});}
+{const sc=E.filter(e=>e.score).map(e=>e.score.total),s=d3.select('#hist'),m={l:34,r:10,t:10,b:28};
+ const x=d3.scaleLinear([0,100],[m.l,520-m.r]),bins=d3.bin().domain([0,100]).thresholds(10)(sc),y=d3.scaleLinear([0,d3.max(bins,b=>b.length)],[220-m.b,m.t]).nice();
+ s.append('g').attr('transform',`translate(0,${220-m.b})`).call(d3.axisBottom(x).ticks(10)).attr('font-size',10);
+ s.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4)).attr('font-size',10);
+ s.selectAll('rect').data(bins).join('rect').attr('x',b=>x(b.x0)+1).attr('width',b=>Math.max(0,x(b.x1)-x(b.x0)-2)).attr('y',b=>y(b.length)).attr('height',b=>y(0)-y(b.length)).attr('fill',b=>b.x0>=80?'#2f6f62':'#c9b9a3').attr('rx',3)
+  .on('mousemove',(ev,b)=>R.tip(ev,`${b.length} entries scored ${b.x0}–${b.x1}`)).on('mouseleave',()=>R.tip());}
+})();
+R.footer();
 </script>
-</body>
-</html>
+</body></html>

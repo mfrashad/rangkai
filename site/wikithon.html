@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · Wikithon page concept</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="common.js"></script>
+<style>
+.hero{background:linear-gradient(135deg,#2f6f62,#1f4b43);color:#fff;border-radius:22px;padding:34px;margin-top:18px}
+.hero .q{font:700 30px/1.2 Fraunces,serif;margin:8px 0}
+.hero .sub{opacity:.85;font-size:15px}
+.hero .loc{font:500 italic 18px Fraunces,serif;opacity:.95}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pcard .n{font:700 26px Fraunces,serif}
+.pcard .meter{height:6px;background:var(--chip);border-radius:3px;margin:6px 0}
+.pcard .meter i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.you{background:#fff4e6;border:1px solid #ecc9a3;border-radius:16px;padding:18px}
+select{padding:8px;border-radius:8px;border:1px solid var(--line);font:14px Inter;max-width:100%}
+</style></head>
+<body>
+<script>R.nav('wikithon.html')</script>
+<div class="wrap">
+<p class="concept" style="margin-top:18px">Concept: how a Wikithon page on a BASAibu wiki could look with Rangkai built in, for the young people writing entries. Not BASAibu's real page. Real entries, AI summaries.</p>
+<div class="hero" id="hero"></div>
+
+<section>
+  <h2>Apa kata anak muda lain sejauh ini</h2>
+  <p class="note">What other young people have said so far: shared priorities, updated as entries come in. Open any card to read the original entries.</p>
+  <div class="pp" id="pp" style="margin-top:12px"></div>
+</section>
+
+<section class="you">
+  <h2>Sebelum kamu kirim</h2>
+  <p class="note">Before you submit: see where your idea sits. In the real tool this works as you type. Here, try it with a real entry.</p>
+  <select id="pick"></select>
+  <div id="fit" style="margin-top:12px"></div>
+</section>
+
+<section>
+  <h2>Ide langka yang patut dibaca</h2>
+  <p class="note">Rare ideas worth reading: few people raised them, but they're specific. These are easy to miss among hundreds of entries.</p>
+  <div class="pp" id="rare" style="margin-top:12px"></div>
+</section>
+
+<section class="panel">
+  <h2>Tanggapan pejabat</h2>
+  <p class="note">Official responses (concept). After judging, officials answer each shared priority in public, through RIPTA, so writers can see what happened to their idea.</p>
+  <div id="resp"></div>
+</section>
+</div>
+<script>
+(async()=>{
+const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e]));
+const w=D.wikithons.find(x=>x.wikithon.startsWith('Ngirangin'))||D.wikithons[0];
+const ql=w.question_local||{}, loc=Object.entries(ql).find(([k])=>!/ en$| id$/.test(k))?.[1];
+document.getElementById('hero').innerHTML=`<div class="kicker" style="color:#ffd9b8">Wikithon · ${esc(w.region)}</div>
+  <div class="loc">${esc(loc||'')}</div><div class="q">${esc(ql['Wikithon question id']||w.question_en)}</div><div class="sub">${esc(w.question_en)}</div>
+  <p class="sub" style="margin-top:14px">${w.filed} entri masuk · ${w.n} menjawab pertanyaan · ${w.priorities.filter(p=>!R.isOther(p.name_en)).length} prioritas bersama</p>`;
+const P=w.priorities.filter(p=>!R.isOther(p.name_en)), mx=d3.max(P,p=>p.n);
+document.getElementById('pp').innerHTML=P.map(p=>`<div class="pcard"><div class="n">${p.n}</div><b>${esc(p.name_id)}</b><div class="note">${esc(p.name_en)}</div>
+  <div class="meter"><i style="width:${100*p.n/mx}%"></i></div>${p.top_asks.slice(0,3).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}
+  <p class="note"><a href="themes.html#${encodeURIComponent(w.wikithon)}">Baca entri →</a></p></div>`).join('');
+const sample=P.flatMap(p=>p.entry_ids.slice(0,3)).map(id=>byId[id]).filter(Boolean);
+document.getElementById('pick').innerHTML=sample.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');
+function fit(){const e=byId[document.getElementById('pick').value], p=w.priorities.find(x=>x.name_en===e.priority);
+  const same=p.entry_ids.length-1, sc=e.score;
+  document.getElementById('fit').innerHTML=`<div class="orig" style="font-style:italic;color:#4a453e">${esc((e.local||'').slice(0,300))}…</div>
+   <p>Idemu masuk prioritas <b>${esc(p.name_id)}</b>, bersama <b>${same}</b> entri lain.<br><span class="note">Your idea is part of "${esc(p.name_en)}", with ${same} other entries.</span></p>
+   <p>${sc&&sc.applicability<4?`<b>Saran:</b> juri memberi bobot 50% pada penerapan. Tambahkan siapa yang menjalankan, di mana, dan bagaimana mengukurnya.<br><span class="note">Tip: juries weigh applicability at 50%. Say who would run it, where, and how you'd know it worked.</span>`:`<b>Bagus:</b> idemu sudah konkret. Apa yang membuatnya berbeda dari ${same} entri lain?<br><span class="note">Nice: your idea is concrete. What makes it different from the ${same} others?</span>`}</p>`}
+document.getElementById('pick').onchange=fit; fit();
+const rare=(w.outliers||[]).map(id=>byId[id]).filter(Boolean).slice(0,6);
+document.getElementById('rare').innerHTML=rare.map(e=>`<div class="pcard"><b>${esc(e.title)}</b><p style="font-size:14px">${esc(e.sum_id)}</p><p class="note">${esc(e.sum_en)}</p>${(e.asks||[]).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}</div>`).join('')||'<p class="note">None flagged.</p>';
+document.getElementById('resp').innerHTML=P.slice(0,3).map(p=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(p.name_id)}</b> <span class="chip warn">menunggu tanggapan · awaiting response</span><p class="note" style="margin:4px 0 0">${esc(p.description_en)}</p></div>`).join('');
+})();
+R.footer();
+</script>
+</body></html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkai · theme map</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="common.js"></script>
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:16px}
+#pack{background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;aspect-ratio:1/1;display:block}
+#pack circle{cursor:pointer}
+#pack text{pointer-events:none;font:600 12px Inter;fill:#1d1b18;text-anchor:middle}
+.side{max-height:calc(100vh - 140px);overflow:auto}
+.ent{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.ent .orig{font-style:italic;color:#4a453e;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;margin-right:12px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.wkbtns{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:860px){.lay{grid-template-columns:1fr}}
+</style></head>
+<body>
+<script>R.nav('themes.html')</script>
+<div class="wrap" style="padding-top:24px">
+  <div class="kicker">Theme map</div>
+  <h2 id="title"></h2>
+  <p class="note" id="q"></p>
+  <div class="wkbtns" id="wks"></div>
+  <div class="lay">
+    <div><svg id="pack" viewBox="0 0 700 700"></svg>
+      <p class="legend" id="legend"></p>
+      <p class="note">Each big circle is a shared priority. Each small circle is one young person's entry; bigger means a higher suggested score, colour shows who they want to act. Click a priority to zoom, click an entry to read it, click the background to zoom out.</p></div>
+    <div class="panel side" id="side"></div>
+  </div>
+</div>
+<script>
+(async()=>{
+const D=await R.load(), esc=R.esc, byId=Object.fromEntries(D.entries.map(e=>[e.id,e]));
+let wi=Math.max(0,D.wikithons.findIndex(w=>decodeURIComponent(location.hash.slice(1))===w.wikithon));
+const ACT=['local government','national government','schools','community','individuals','families','businesses','mixed'];
+const ac=d3.scaleOrdinal(ACT,['#b4532a','#8a4f8f','#2f6f62','#c99a2e','#5b6fb0','#c2645f','#6b8e3a','#9b9b9b']);
+document.getElementById('legend').innerHTML=ACT.map(a=>`<span><i style="background:${ac(a)}"></i>${a}</span>`).join('');
+function draw(){
+  const w=D.wikithons[wi];
+  document.getElementById('wks').innerHTML=D.wikithons.map((x,i)=>`<button class="btn ${i===wi?'on':''}" data-i="${i}">${esc(x.wikithon)} · ${esc(x.region)}</button>`).join('');
+  document.getElementById('title').textContent=w.wikithon;
+  document.getElementById('q').innerHTML=`${esc(w.question_en)}<br><i>${esc(Object.entries(w.question_local||{}).find(([k])=>!/ en$| id$/.test(k))?.[1]||'')}</i>`;
+  const root=d3.hierarchy({name:w.wikithon,children:w.priorities.map(p=>({name:p.name_en,p,children:p.entry_ids.map(id=>byId[id]).filter(Boolean).map(e=>({name:e.title,e,value:(e.score?.total||30)}))}))}).sum(d=>d.value).sort((a,b)=>b.value-a.value);
+  d3.pack().size([700,700]).padding(d=>d.depth===0?10:2)(root);
+  const svg=d3.select('#pack'); svg.selectAll('*').remove();
+  const g=svg.append('g');
+  let focus=root, view;
+  const node=g.selectAll('circle').data(root.descendants().slice(1)).join('circle')
+    .attr('fill',d=>d.depth===1?(R.isOther(d.data.name)?'#ece6db':'#f3ece0'):ac(d.data.e.actor))
+    .attr('fill-opacity',d=>d.depth===2?(d.data.e.dup_of?.35:.85):1).attr('stroke',d=>d.depth===1?'#d8ccb8':'none')
+    .on('mousemove',(ev,d)=>R.tip(ev,d.depth===1?`<b>${esc(d.data.name)}</b><br>${d.data.p.n} entries`:`<b>${esc(d.data.e.title)}</b><br>${esc(d.data.e.sum_en)}${d.data.e.score?`<br>suggested ${d.data.e.score.total}/100`:''}`))
+    .on('mouseleave',()=>R.tip())
+    .on('click',(ev,d)=>{ev.stopPropagation(); if(d.depth===1){zoom(d);side(d.data.p)} else {zoom(d.parent);side(d.parent.data.p,d.data.e.id)}});
+  const label=g.selectAll('text').data(root.children).join('text').text(d=>`${d.data.name} (${d.data.p.n})`);
+  svg.on('click',()=>{zoom(root);side(null)});
+  function zoomTo(v){const k=700/v[2];view=v;
+    label.attr('transform',d=>`translate(${(d.x-v[0])*k+350},${(d.y-v[1])*k+350-(d.r*k)+16})`).style('display',d=>d.r*k>45?null:'none').style('font-size',focus===root?'11px':'14px');
+    node.attr('transform',d=>`translate(${(d.x-v[0])*k+350},${(d.y-v[1])*k+350})`).attr('r',d=>d.r*k);}
+  function zoom(d){focus=d;const i=d3.interpolateZoom(view,[d.x,d.y,d.r*2.05]);
+    svg.transition().duration(650).tween('z',()=>t=>zoomTo(i(t)));}
+  zoomTo([root.x,root.y,root.r*2]);
+  function side(p,openId){
+    const el=document.getElementById('side');
+    if(!p){const top=w.priorities.filter(x=>!R.isOther(x.name_en));
+      el.innerHTML=`<h3>What young people said</h3><p>${esc(w.overview_en)}</p><p class="note">${esc(w.overview_id)}</p>
+      <p class="note">${w.n} on-topic entries out of ${w.filed} filed. ${w.off_topic?.n||0} set aside as off-topic.</p>
+      ${top.map(x=>`<div class="ent"><b>${esc(x.name_en)}</b> <span class="note">· ${x.n} · ${esc(x.who_should_act)}</span><br>${x.top_asks.map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}</div>`).join('')}`;return}
+    const es=p.entry_ids.map(id=>byId[id]).filter(Boolean).sort((a,b)=>(b.score?.total||0)-(a.score?.total||0));
+    el.innerHTML=`<h3>${esc(p.name_en)}</h3><p class="note">${esc(p.name_id)} · ${p.n} entries · → ${esc(p.who_should_act)}</p><p>${esc(p.description_en)}</p>
+     ${p.top_asks.map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}
+     <p class="note" style="margin-top:12px">Entries, highest suggested score first · <a href="review.html#wikithon=${encodeURIComponent(w.wikithon)}">review in the jury console</a></p>
+     ${es.map(e=>`<div class="ent" id="e-${e.id}" style="${e.id===openId?'background:#fff4e6;border-radius:8px;padding:10px':''}"><b>${esc(e.title)}</b> <span class="note">${e.score?e.score.total+'/100':''}${e.dup_of?' · near-duplicate':''}</span>
+       <div class="orig">${esc((e.local||'').slice(0,260))}${(e.local||'').length>260?'…':''}</div><div>${esc(e.sum_en)}</div>
+       <div>${(e.asks||[]).map(a=>`<span class="chip ask">${esc(a)}</span>`).join('')}</div><a class="note" href="${esc(e.url)}" target="_blank" rel="noopener">source ↗</a></div>`).join('')}`;
+    if(openId) document.getElementById('e-'+openId)?.scrollIntoView({block:'center'});
+  }
+  side(null);
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#wks .btn');if(b){wi=+b.dataset.i;location.hash=encodeURIComponent(D.wikithons[wi].wikithon);draw()}});
+draw();
+})();
+R.footer();
+</script>
+</body></html>
